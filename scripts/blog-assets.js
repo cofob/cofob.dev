@@ -241,6 +241,7 @@ async function renderSocialCard({ root, title, description, eyebrow, cover }) {
 							display: "flex",
 							flexDirection: "column",
 							justifyContent: "space-between",
+							boxSizing: "border-box",
 							padding: "64px",
 						},
 						children: [

@@ -1,6 +1,5 @@
-import { json } from "@sveltejs/kit";
-import { getPublicPosts } from "$lib/blog/catalog";
-import type { SearchPost } from "$lib/blog/types";
+import { getPublicPosts } from "#lib/blog/catalog.ts";
+import type { SearchPost } from "#lib/blog/types.ts";
 
 export const prerender = true;
 
@@ -15,7 +14,7 @@ export function GET() {
 		tags,
 	}));
 
-	return json(posts, {
+	return Response.json(posts, {
 		headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" },
 	});
 }

@@ -1,6 +1,6 @@
-import { absoluteSiteUrl } from "$lib/blog/url";
-import type { PostMetadata, PostSummary, SocialImageAsset } from "$lib/blog/types";
-import { copyrightEmail, copyrightNotice, siteLicenseUrl } from "$lib/license";
+import { absoluteSiteUrl } from "#lib/blog/url.ts";
+import type { PostMetadata, PostSummary, SocialImageAsset } from "#lib/blog/types.ts";
+import { copyrightEmail, copyrightNotice, siteLicenseUrl } from "#lib/license.ts";
 
 export type JsonLdDocument = Record<string, unknown>;
 

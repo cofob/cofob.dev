@@ -3,8 +3,10 @@ import { spawn } from "node:child_process";
 
 const port = 42000 + (process.pid % 1000);
 const origin = `http://127.0.0.1:${port}`;
-const executable = process.platform === "win32" ? "node_modules/.bin/wrangler.cmd" : "./node_modules/.bin/wrangler";
-const server = spawn(executable, ["pages", "dev", "--port", String(port), "--ip", "127.0.0.1"], {
+const executable = process.platform === "win32" ? "node_modules/.bin/vite.cmd" : "./node_modules/.bin/vite";
+// The Cloudflare adapter runs the built Worker in workerd during `vite preview`.
+const server = spawn(executable, ["preview", "--port", String(port), "--strictPort", "--host", "127.0.0.1"], {
+	env: { ...process.env, BLOG_ASSETS_PREPARED: "1", DEPLOY_TARGET: "cloudflare" },
 	detached: process.platform !== "win32",
 	stdio: ["ignore", "pipe", "pipe"],
 });
@@ -17,16 +19,16 @@ const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, mil
 
 async function waitForServer() {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
-		if (server.exitCode !== null) throw new Error(`Wrangler exited before startup:\n${serverOutput}`);
+		if (server.exitCode !== null) throw new Error(`Preview server exited before startup:\n${serverOutput}`);
 		try {
 			const response = await fetch(`${origin}/`);
 			if (response.ok) return response;
 		} catch {
-			// Wrangler is still starting.
+			// The preview server is still starting.
 		}
 		await delay(100);
 	}
-	throw new Error(`Wrangler did not start in time:\n${serverOutput}`);
+	throw new Error(`Preview server did not start in time:\n${serverOutput}`);
 }
 
 try {
@@ -98,6 +100,12 @@ try {
 	const tdm = await fetch(`${origin}/.well-known/tdmrep.json`);
 	assert.equal(tdm.status, 200);
 	assert.deepEqual(await tdm.json(), [{ location: "/", "tdm-reservation": 1 }]);
+
+	const draft = await fetch(`${origin}/blog/example-post/`);
+	assert.equal(draft.status, 404);
+
+	const missing = await fetch(`${origin}/missing`);
+	assert.equal(missing.status, 404);
 
 	const sitemap = await fetch(`${origin}/sitemap.xml`);
 	assert.equal(sitemap.status, 200);

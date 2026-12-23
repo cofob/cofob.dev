@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ResponsiveImageAsset } from "$lib/blog/types";
+	import type { ResponsiveImageAsset } from "#lib/blog/types.ts";
 	import { ResponsiveImage } from "@cofob2/design-system-svelte";
 
 	let {

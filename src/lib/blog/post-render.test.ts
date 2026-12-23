@@ -1,8 +1,8 @@
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
-import PostCard from "$lib/components/blog/PostCard.svelte";
-import LatestPostLink from "$lib/components/blog/LatestPostLink.svelte";
-import CommentThread from "$lib/components/blog/CommentThread.svelte";
+import PostCard from "#lib/components/blog/PostCard.svelte";
+import LatestPostLink from "#lib/components/blog/LatestPostLink.svelte";
+import CommentThread from "#lib/components/blog/CommentThread.svelte";
 import { SearchResultCard } from "@cofob2/design-system-svelte";
 import { createPortableBlogContext } from "./render-mode";
 import type { PostSummary } from "./types";
@@ -160,6 +160,13 @@ describe("MDsveX post rendering", () => {
 		expect(output).toContain('alt="Персонаж заявляет, что он не долбоёб"');
 		expect(output).toContain('alt="Лис доволен собой"');
 		expect(output).toContain("https://t.me/addstickers/PhSilver");
+	});
+
+	it("keeps block components out of paragraphs so browsers do not repair the HTML", () => {
+		for (const context of [undefined, createPortableBlogContext()]) {
+			const output = render(CodexStart, { context }).body;
+			expect(output).not.toMatch(/<p(?:\s[^>]*)?>(?:(?!<\/p>)[^])*<(?:figure|div|blockquote|table|pre)\b/);
+		}
 	});
 
 	it("renders complex post components as portable HTML when requested", () => {

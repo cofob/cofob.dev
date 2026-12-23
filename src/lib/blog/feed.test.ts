@@ -3,7 +3,7 @@ import { parseDocument, parseFeed } from "htmlparser2";
 import { getPublicPosts } from "./catalog";
 import { absolutizeHtmlUrls, renderAtomFeed, renderRssFeed } from "./feed";
 import { absoluteSiteUrl } from "./url";
-import { copyrightNotice, siteLicenseUrl } from "$lib/license";
+import { copyrightNotice, siteLicenseUrl } from "#lib/license.ts";
 
 describe("feed HTML URLs", () => {
 	it("makes responsive images and attachments absolute", () => {

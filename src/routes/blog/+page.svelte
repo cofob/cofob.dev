@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { siteSocialImage } from "$lib/blog/catalog";
-	import { toPostModel } from "$lib/blog/post-model";
-	import type { SearchPost } from "$lib/blog/types";
+	import { siteSocialImage } from "#lib/blog/catalog.ts";
+	import { toPostModel } from "#lib/blog/post-model.ts";
+	import type { SearchPost } from "#lib/blog/types.ts";
 	import {
 		BlueLine,
 		Card,
@@ -19,10 +19,10 @@
 		Tag,
 		Text,
 		TextField,
-	} from "$lib/components";
-	import PostCard from "$lib/components/blog/PostCard.svelte";
-	import { lineRainbowStore } from "$lib/store";
-	import { blogStructuredData } from "$lib/seo/structured-data";
+	} from "#lib/components/index.ts";
+	import PostCard from "#lib/components/blog/PostCard.svelte";
+	import { lineRainbowStore } from "#lib/store.ts";
+	import { blogStructuredData } from "#lib/seo/structured-data.ts";
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();

@@ -1,4 +1,4 @@
-import { renderRssFeed } from "$lib/blog/feed";
+import { renderRssFeed } from "#lib/blog/feed.ts";
 
 export function GET() {
 	return new Response(renderRssFeed(), {

@@ -1,6 +1,6 @@
-import { buildTime, getPublicPosts, siteSocialImage } from "$lib/blog/catalog";
-import { absoluteSiteUrl } from "$lib/blog/url";
-import { escapeXml } from "$lib/blog/xml";
+import { buildTime, getPublicPosts, siteSocialImage } from "#lib/blog/catalog.ts";
+import { absoluteSiteUrl } from "#lib/blog/url.ts";
+import { escapeXml } from "#lib/blog/xml.ts";
 
 export async function GET() {
 	const headers = {

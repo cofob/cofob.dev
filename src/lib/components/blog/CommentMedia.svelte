@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FediverseAttachment } from "$lib/fediverse/types";
+	import type { FediverseAttachment } from "#lib/fediverse/types.ts";
 	import { MediaGrid } from "@cofob2/design-system-svelte";
 
 	let { attachments }: { attachments: FediverseAttachment[] } = $props();
@@ -12,9 +12,9 @@
 		{#each attachments as attachment (attachment.url)}
 			<li>
 				{#if !attachment.description}
-					<a class="cf-link" href={attachment.url} target="_blank" rel="nofollow noopener noreferrer"
-						>View undescribed attachment</a
-					>
+					<a class="cf-link" href={attachment.url} target="_blank" rel="nofollow noopener noreferrer">
+						View undescribed attachment
+					</a>
 				{:else if attachment.type === "image"}
 					<a href={attachment.url} target="_blank" rel="nofollow noopener noreferrer">
 						<img
@@ -36,9 +36,9 @@
 						<a href={attachment.url}>Listen to attachment: {attachment.description}</a>
 					</audio>
 				{:else}
-					<a class="cf-link" href={attachment.url} target="_blank" rel="nofollow noopener noreferrer"
-						>{attachment.description}</a
-					>
+					<a class="cf-link" href={attachment.url} target="_blank" rel="nofollow noopener noreferrer">
+						{attachment.description}
+					</a>
 				{/if}
 			</li>
 		{/each}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { FediverseComment } from "$lib/fediverse/types";
+	import type { FediverseComment } from "#lib/fediverse/types.ts";
 	import { Avatar, Inline, Link, Stack, Text } from "@cofob2/design-system-svelte";
 	import CommentMedia from "./CommentMedia.svelte";
 	import RichText from "./RichText.svelte";
@@ -45,8 +45,9 @@
 
 						{#if comment.contentWarning || comment.sensitive}
 							<details>
-								<summary class="cf-button" data-variant="ghost">{comment.contentWarning ?? "Sensitive content"}</summary
-								>
+								<summary class="cf-button" data-variant="ghost">
+									{comment.contentWarning ?? "Sensitive content"}
+								</summary>
 								<RichText nodes={comment.content} />
 								<CommentMedia attachments={comment.attachments} />
 							</details>

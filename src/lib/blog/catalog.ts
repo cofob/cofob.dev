@@ -1,4 +1,4 @@
-import { dev } from "$app/environment";
+import { dev } from "$app/env";
 import { buildTime, posts, siteSocialImage } from "virtual:blog-catalog";
 import type { PostMetadata, PostSummary } from "./types";
 

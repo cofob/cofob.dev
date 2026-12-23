@@ -8,12 +8,12 @@ draft: false
 ---
 
 <script>
-	import AsciinemaPlayer from "$lib/components/blog/AsciinemaPlayer.svelte";
-	import ChatThread from "$lib/components/blog/ChatThread.svelte";
-	import NoticeBlock from "$lib/components/blog/NoticeBlock.svelte";
-	import Sticker from "$lib/components/blog/Sticker.svelte";
-	import TerminalCodeBlock from "$lib/components/blog/TerminalCodeBlock.svelte";
-	import WarningBlock from "$lib/components/blog/WarningBlock.svelte";
+	import AsciinemaPlayer from "#lib/components/blog/AsciinemaPlayer.svelte";
+	import ChatThread from "#lib/components/blog/ChatThread.svelte";
+	import NoticeBlock from "#lib/components/blog/NoticeBlock.svelte";
+	import Sticker from "#lib/components/blog/Sticker.svelte";
+	import TerminalCodeBlock from "#lib/components/blog/TerminalCodeBlock.svelte";
+	import WarningBlock from "#lib/components/blog/WarningBlock.svelte";
 	import PhSilver084 from "@cofob2/design-system-stickers/svelte/PhSilver084";
 	import TheGatesOfOrgrimmar005 from "@cofob2/design-system-stickers/svelte/TheGatesOfOrgrimmar005";
 	import TheGatesOfOrgrimmar046 from "@cofob2/design-system-stickers/svelte/TheGatesOfOrgrimmar046";
@@ -50,13 +50,15 @@ draft: false
 
 <WarningBlock>
 	Это вайбкод. Я писал его исключительно для себя и своих задач и не гарантирую, что у вас он вообще будет работать.
-	<Sticker
-		sticker={TheGatesOfOrgrimmar005}
-		alt="Персонаж просит завалить ебало"
-		sourceName="стикерпак The Gates of Orgrimmar"
-		sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
-		rotation={3}
-	/>
+
+    <Sticker
+    	sticker={TheGatesOfOrgrimmar005}
+    	alt="Персонаж просит завалить ебало"
+    	sourceName="стикерпак The Gates of Orgrimmar"
+    	sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
+    	rotation={3}
+    />
+
 </WarningBlock>
 
 У Codex мало ограничений по умолчанию, он может читать почти все, он может писать в проектную папку, он может выполнять команды без сети. Ну и конечно он очень любит случайно читать секреты)
@@ -83,13 +85,15 @@ draft: false
 
 <NoticeBlock>
 	Справедливости ради я попробовал настроить sandboxing средствами самого Codex, но не смог достичь желаемого результата. Правила были либо слишком слабые, либо слишком сильные и мешали работать.
-	<Sticker
-		sticker={TheGatesOfOrgrimmar046}
-		alt="Персонаж заявляет, что он не долбоёб"
-		sourceName="стикерпак The Gates of Orgrimmar"
-		sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
-		rotation={-3}
-	/>
+
+    <Sticker
+    	sticker={TheGatesOfOrgrimmar046}
+    	alt="Персонаж заявляет, что он не долбоёб"
+    	sourceName="стикерпак The Gates of Orgrimmar"
+    	sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
+    	rotation={-3}
+    />
+
 </NoticeBlock>
 
 Код написал GPT‑5.6 Sol Ultra. Я добавил инсталлятор, починил CI/CD и несколько недоработок, получилась версия 0.1.6.
