@@ -4,7 +4,9 @@
 	"name": "cofob-dev",
 	"compatibility_date": "2026-07-09",
 	"compatibility_flags": ["nodejs_compat"],
-	"routes": [{ "pattern": "cofob.dev", "custom_domain": true }],
+	// A route, not a custom domain: the apex DNS record still comes from the former Pages project.
+	// Replace it with { "pattern": "cofob.dev", "custom_domain": true } after that record is deleted.
+	"routes": [{ "pattern": "cofob.dev/*", "zone_name": "cofob.dev" }],
 	"workers_dev": true,
 	"preview_urls": true,
 }
