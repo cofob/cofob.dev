@@ -51,7 +51,7 @@ Asciinema recordings belong beside their post in `static/blog/<post-slug>/` and 
 - `npm run build:cloudflare` — Cloudflare Workers output in `.svelte-kit/cloudflare/`
 - `npm run deploy:cloudflare` — build and deploy the Worker with Wrangler
 
-Production runs on Cloudflare Workers. `wrangler.jsonc` defines the Worker and its `cofob.dev/*` route. The route needs a proxied DNS record for `cofob.dev`, which still comes from the former Pages project. The Cloudflare adapter is held at version 9 because version 10 replaces Wrangler and `wrangler.jsonc` with the `cf` CLI and `cloudflare.config.ts`.
+Production runs on Cloudflare Workers. `wrangler.jsonc` defines the Worker and its `cofob.dev` custom domain. The Cloudflare adapter is held at version 9 because version 10 replaces Wrangler and `wrangler.jsonc` with the `cf` CLI and `cloudflare.config.ts`.
 
 Development, Node, and Cloudflare use the same local media preparation step. Every generated image, social card, sticker, recording, and attachment is included in the resulting deployment; no remote object storage, asset credentials, or external upload mode is used.
 
