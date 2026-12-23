@@ -1,19 +1,5 @@
-{ buildNpmPackage, importNpmLock, fetchurl, nodejs_24, bash }:
+{ buildNpmPackage, importNpmLock, nodejs_24, bash }:
 
-let
-  cookieTarball = fetchurl {
-    url = "https://registry.npmjs.org/cookie/-/cookie-0.7.2.tgz";
-    hash = "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==";
-  };
-  packageJson = builtins.fromJSON (builtins.readFile ./package.json);
-  nixPackageJson = packageJson // {
-    overrides = packageJson.overrides // {
-      "@sveltejs/kit" = packageJson.overrides."@sveltejs/kit" // {
-        cookie = "file:${cookieTarball}";
-      };
-    };
-  };
-in
 buildNpmPackage {
   pname = "cofob-dev";
   version = "0.1.0";
@@ -21,13 +7,7 @@ buildNpmPackage {
   src = ./.;
 
   nodejs = nodejs_24;
-  npmDeps = importNpmLock {
-    npmRoot = ./.;
-    package = nixPackageJson;
-    packageSourceOverrides = {
-      "node_modules/cookie" = cookieTarball;
-    };
-  };
+  npmDeps = importNpmLock { npmRoot = ./.; };
   npmConfigHook = importNpmLock.npmConfigHook;
 
   installPhase = ''

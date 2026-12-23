@@ -1,11 +1,11 @@
 import { render } from "svelte/server";
-import { buildTime, getPublicPosts } from "$lib/blog/catalog";
-import { getPostComponent } from "$lib/blog/components";
-import { createPortableBlogContext } from "$lib/blog/render-mode";
-import { absoluteSiteUrl, getSiteOrigin } from "$lib/blog/url";
-import type { PostSummary } from "$lib/blog/types";
-import { escapeXml } from "$lib/blog/xml";
-import { copyrightNotice, siteLicenseUrl } from "$lib/license";
+import { buildTime, getPublicPosts } from "#lib/blog/catalog.ts";
+import { getPostComponent } from "#lib/blog/components.ts";
+import { createPortableBlogContext } from "#lib/blog/render-mode.ts";
+import { absoluteSiteUrl, getSiteOrigin } from "#lib/blog/url.ts";
+import type { PostSummary } from "#lib/blog/types.ts";
+import { escapeXml } from "#lib/blog/xml.ts";
+import { copyrightNotice, siteLicenseUrl } from "#lib/license.ts";
 
 export function renderRssFeed(): string {
 	const posts = getPublicPosts();

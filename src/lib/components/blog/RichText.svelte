@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RichTextNode } from "$lib/fediverse/types";
+	import type { RichTextNode } from "#lib/fediverse/types.ts";
 	import { InlineEmoji, Prose } from "@cofob2/design-system-svelte";
 
 	let { nodes }: { nodes: RichTextNode[] } = $props();
@@ -18,9 +18,9 @@
 		{:else if node.tag === "p"}
 			<p>{@render renderNodes(node.children)}</p>
 		{:else if node.tag === "link"}
-			<a class="cf-link" href={node.href} target="_blank" rel="nofollow noopener noreferrer"
-				>{@render renderNodes(node.children)}</a
-			>
+			<a class="cf-link" href={node.href} target="_blank" rel="nofollow noopener noreferrer">
+				{@render renderNodes(node.children)}
+			</a>
 		{:else if node.tag === "strong"}
 			<strong>{@render renderNodes(node.children)}</strong>
 		{:else if node.tag === "em"}

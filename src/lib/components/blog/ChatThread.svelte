@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getBlogRenderMode } from "$lib/blog/render-mode";
+	import { getBlogRenderMode } from "#lib/blog/render-mode.ts";
 	import { ChatThread, type ChatMessage as DesignSystemChatMessage } from "@cofob2/design-system-svelte";
 
 	interface ChatMessage {

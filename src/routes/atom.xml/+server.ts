@@ -1,4 +1,4 @@
-import { renderAtomFeed } from "$lib/blog/feed";
+import { renderAtomFeed } from "#lib/blog/feed.ts";
 
 export function GET() {
 	return new Response(renderAtomFeed(), {

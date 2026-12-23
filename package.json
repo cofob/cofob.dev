@@ -8,6 +8,9 @@
 	"engines": {
 		"node": ">=24.11.0"
 	},
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"prepare:blog": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs",
 		"dev": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs --include-previews && BLOG_ASSETS_PREPARED=1 vite dev",
@@ -20,6 +23,7 @@
 		"test:a11y": "playwright test --grep-invert @visual",
 		"test:visual": "playwright test --grep @visual",
 		"test:smoke": "npm run build && node scripts/smoke-node.mjs",
+		"deploy:cloudflare": "npm run build:cloudflare && wrangler deploy",
 		"test:cloudflare": "npm run build:cloudflare && node scripts/smoke-cloudflare.mjs",
 		"check": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs --include-previews && BLOG_ASSETS_PREPARED=1 svelte-kit sync && BLOG_ASSETS_PREPARED=1 svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs --include-previews && BLOG_ASSETS_PREPARED=1 svelte-kit sync && BLOG_ASSETS_PREPARED=1 svelte-check --tsconfig ./tsconfig.json --watch",
@@ -29,53 +33,48 @@
 		"start": "node build"
 	},
 	"devDependencies": {
-		"@axe-core/playwright": "^4.12.1",
+		"@axe-core/playwright": "^4.14.1",
 		"@eslint/js": "10.0.1",
-		"@playwright/test": "^1.61.1",
-		"@sveltejs/adapter-cloudflare": "7.2.9",
-		"@sveltejs/adapter-node": "5.5.7",
-		"@sveltejs/kit": "2.70.3",
-		"@sveltejs/vite-plugin-svelte": "7.2.0",
-		"@types/node": "26.1.1",
-		"eslint": "10.6.0",
-		"eslint-config-prettier": "10.1.8",
-		"eslint-plugin-svelte": "3.20.0",
-		"globals": "17.7.0",
-		"prettier": "3.9.5",
-		"prettier-plugin-svelte": "4.1.1",
-		"svelte": "5.56.4",
-		"svelte-check": "4.7.2",
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/adapter-cloudflare": "9.1.0",
+		"@sveltejs/adapter-node": "6.0.8",
+		"@sveltejs/kit": "3.7.0",
+		"@sveltejs/vite-plugin-svelte": "7.4.0",
+		"@types/node": "26.6.12",
+		"eslint": "10.17.0",
+		"eslint-config-prettier": "10.2.0",
+		"eslint-plugin-svelte": "3.24.1",
+		"globals": "17.15.1",
+		"prettier": "3.10.3",
+		"prettier-plugin-svelte": "4.2.0",
+		"svelte": "5.63.0",
+		"svelte-check": "4.8.2",
 		"typescript": "6.0.3",
-		"typescript-eslint": "8.63.0",
-		"vite": "8.1.4",
-		"vitest": "^4.1.10",
-		"wrangler": "4.150.0"
-	},
-	"overrides": {
-		"@sveltejs/kit": {
-			"cookie": "0.7.2"
-		}
+		"typescript-eslint": "8.77.0",
+		"vite": "8.4.5",
+		"vitest": "^5.1.2",
+		"wrangler": "4.177.0"
 	},
 	"allowScripts": {
-		"esbuild@0.28.1": true,
-		"sharp@0.34.5": true,
-		"workerd@1.20260708.1": true
+		"esbuild@0.28.2": true,
+		"sharp@0.35.5": true,
+		"sharp@0.35.6": true,
+		"workerd@1.20261217.1": true
 	},
 	"dependencies": {
 		"@cofob2/design-system-asciinema-player": "0.5.0",
 		"@cofob2/design-system-css": "0.5.0",
 		"@cofob2/design-system-stickers": "^0.2.0",
 		"@cofob2/design-system-svelte": "0.5.0",
-		"@lucide/svelte": "1.25.0",
+		"@lucide/svelte": "1.96.0",
 		"@resvg/resvg-js": "2.6.2",
 		"domhandler": "^6.0.1",
 		"gray-matter": "^4.0.3",
 		"htmlparser2": "^12.0.0",
 		"manrope": "2.0.0",
-		"mdsvex": "^0.12.7",
-		"remark-gfm": "^4.0.1",
-		"satori": "0.26.0",
-		"sharp": "0.35.5",
-		"zod": "^4.4.3"
+		"mdsvex": "^1.2.0",
+		"satori": "0.67.1",
+		"sharp": "0.35.6",
+		"zod": "^4.6.7"
 	}
 }

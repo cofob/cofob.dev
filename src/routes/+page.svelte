@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { siteSocialImage } from "$lib/blog/catalog";
-	import { Meta, BlueLine, Container, Heading, Link, Section, Stack, Text } from "$lib/components";
-	import LatestPostLink from "$lib/components/blog/LatestPostLink.svelte";
-	import { homeStructuredData } from "$lib/seo/structured-data";
-	import { lineRainbowStore } from "$lib/store";
+	import { siteSocialImage } from "#lib/blog/catalog.ts";
+	import { Meta, BlueLine, Container, Heading, Link, Section, Stack, Text } from "#lib/components/index.ts";
+	import LatestPostLink from "#lib/components/blog/LatestPostLink.svelte";
+	import { homeStructuredData } from "#lib/seo/structured-data.ts";
+	import { lineRainbowStore } from "#lib/store.ts";
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();

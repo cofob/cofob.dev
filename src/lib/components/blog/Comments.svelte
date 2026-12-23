@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CommentsResult } from "$lib/fediverse/types";
+	import type { CommentsResult } from "#lib/fediverse/types.ts";
 	import {
 		Alert,
 		Button,
@@ -46,7 +46,7 @@
 				}
 			}
 
-			const { fetchFediverseComments } = await import("$lib/fediverse/comments");
+			const { fetchFediverseComments } = await import("#lib/fediverse/comments.ts");
 			loadedResult = await fetchFediverseComments(source);
 			if (loadedResult.state === "ready") {
 				sessionStorage.setItem(cacheKey, JSON.stringify({ storedAt: Date.now(), result: loadedResult }));
@@ -87,8 +87,9 @@
 			</Text>
 			<Button onclick={loadComments} {loading}>{loading ? "Loading…" : "Load comments"}</Button>
 		{:else if result?.state === "ready"}
-			{#if result.stale}<Alert tone="warning">Showing cached comments because the remote instance is unavailable.</Alert
-				>{/if}
+			{#if result.stale}<Alert tone="warning">
+					Showing cached comments because the remote instance is unavailable.
+				</Alert>{/if}
 			{#if result.comments.length > 0}
 				<CommentThread comments={result.comments} {lang} />
 			{:else}
@@ -101,9 +102,9 @@
 
 		<Card variant="outlined" padding="lg">
 			<Stack gap="md">
-				<Text
-					>Reply from your Fediverse account by opening the thread, or copy its URL into your instance’s search.</Text
-				>
+				<Text>
+					Reply from your Fediverse account by opening the thread, or copy its URL into your instance’s search.
+				</Text>
 				<TextField id="fediverse-thread-url" value={source} readonly label="Fediverse thread URL" />
 				<Inline gap="sm">
 					<Button variant="secondary" onclick={copyThreadUrl}>Copy URL</Button>

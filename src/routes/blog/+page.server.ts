@@ -1,5 +1,5 @@
-import { getPublicPosts } from "$lib/blog/catalog";
-import { collectTags, filterPostsByTag, paginatePosts, parsePage } from "$lib/blog/list";
+import { getPublicPosts } from "#lib/blog/catalog.ts";
+import { collectTags, filterPostsByTag, paginatePosts, parsePage } from "#lib/blog/list.ts";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = ({ setHeaders, url }) => {

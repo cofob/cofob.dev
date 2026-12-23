@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Run the core validation suite with `npm test`. It performs Svelte type checking, formatting and lint checks, unit tests, Chromium accessibility checks at mobile and desktop widths, builds the Node adapter, and smoke-tests pages, endpoints, status codes, content types, and cache headers. Install the accessibility-test browser once with `npx playwright install chromium`. `npm run test:cloudflare` starts a local Wrangler runtime and checks Cloudflare responses.
+Run the core validation suite with `npm test`. It performs Svelte type checking, formatting and lint checks, unit tests, Chromium accessibility checks at mobile and desktop widths, builds the Node adapter, and smoke-tests pages, endpoints, status codes, content types, and cache headers. Install the accessibility-test browser once with `npx playwright install chromium`. `npm run test:cloudflare` runs the built Worker in the local `workerd` runtime and checks Cloudflare responses.
 
 `npm run check:styles` enforces the DS-only boundary: Tailwind dependencies and utilities, local PostCSS, `@apply`, `@reference`, and authored component style blocks are rejected.
 
@@ -48,7 +48,10 @@ Asciinema recordings belong beside their post in `static/blog/<post-slug>/` and 
 ## Deployment targets
 
 - `npm run build` — Node server in `build/`
-- `npm run build:cloudflare` — Cloudflare Pages worker output in `.svelte-kit/cloudflare/`
+- `npm run build:cloudflare` — Cloudflare Workers output in `.svelte-kit/cloudflare/`
+- `npm run deploy:cloudflare` — build and deploy the Worker with Wrangler
+
+Production runs on Cloudflare Workers. `wrangler.jsonc` defines the Worker and its `cofob.dev` custom domain. The Cloudflare adapter is held at version 9 because version 10 replaces Wrangler and `wrangler.jsonc` with the `cf` CLI and `cloudflare.config.ts`.
 
 Development, Node, and Cloudflare use the same local media preparation step. Every generated image, social card, sticker, recording, and attachment is included in the resulting deployment; no remote object storage, asset credentials, or external upload mode is used.
 
@@ -56,4 +59,4 @@ The Nix flake builds the Node target and its container image.
 
 ## TypeScript compatibility
 
-TypeScript 6.0.3 is intentionally pinned because it is the newest release supported by both SvelteKit 2.69 and typescript-eslint 8. TypeScript 7 will be adopted once those upstream peer ranges support it.
+TypeScript 6.0.3 is intentionally pinned because typescript-eslint 8 supports only versions below 6.1. SvelteKit 3 already accepts TypeScript 7, which will be adopted once typescript-eslint supports it.

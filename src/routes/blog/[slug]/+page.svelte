@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { siteSocialImage } from "$lib/blog/catalog";
-	import { formatPostDate } from "$lib/blog/format";
-	import { getPostComponent } from "$lib/blog/components";
+	import { siteSocialImage } from "#lib/blog/catalog.ts";
+	import { formatPostDate } from "#lib/blog/format.ts";
+	import { getPostComponent } from "#lib/blog/components.ts";
 	import {
 		Alert,
 		Container,
@@ -16,9 +16,9 @@
 		Stack,
 		Tag,
 		Text,
-	} from "$lib/components";
-	import Comments from "$lib/components/blog/Comments.svelte";
-	import { postStructuredData } from "$lib/seo/structured-data";
+	} from "#lib/components/index.ts";
+	import Comments from "#lib/components/blog/Comments.svelte";
+	import { postStructuredData } from "#lib/seo/structured-data.ts";
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();
@@ -55,9 +55,9 @@
 						<Text size="lg" tone="muted">{data.post.description}</Text>
 						<Inline gap="sm" align="baseline">
 							<Text as="span" size="sm" tone="muted">
-								Published <time datetime={data.post.published}
-									>{formatPostDate(data.post.published, data.post.lang)}</time
-								>
+								Published <time datetime={data.post.published}>
+									{formatPostDate(data.post.published, data.post.lang)}
+								</time>
 							</Text>
 							{#if data.post.updated}
 								<Text as="span" size="sm" tone="muted">

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { siteSocialImage } from "$lib/blog/catalog";
-	import type { SocialImageAsset } from "$lib/blog/types";
-	import { absoluteSiteUrl } from "$lib/blog/url";
-	import type { JsonLdDocument } from "$lib/seo/structured-data";
-	import { serializeJsonLd } from "$lib/seo/structured-data";
+	import { siteSocialImage } from "#lib/blog/catalog.ts";
+	import type { SocialImageAsset } from "#lib/blog/types.ts";
+	import { absoluteSiteUrl } from "#lib/blog/url.ts";
+	import type { JsonLdDocument } from "#lib/seo/structured-data.ts";
+	import { serializeJsonLd } from "#lib/seo/structured-data.ts";
 
 	const fallbackImage: SocialImageAsset = {
 		src: "/static/social-default.png",

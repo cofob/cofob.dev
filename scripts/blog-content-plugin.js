@@ -196,9 +196,13 @@ export function blogContentPlugin({ buildTime }) {
 			const entries = posts.map((post, index) => `${JSON.stringify(post.slug)}: Post${index}`);
 			return `${imports.join("\n")}\nexport const postComponents = {${entries.join(",")}};`;
 		},
-		transform(source, id) {
-			if (!id.startsWith(path.resolve(root, "src/lib/blog/posts")) || !id.endsWith(".md")) return;
-			return { code: rewritePostMarkdown(root, id, source, readManifest(root)), map: null };
+		transform: {
+			// MDsveX compiles Markdown in a "pre" transform, so the source must be rewritten in an earlier one.
+			order: "pre",
+			handler(source, id) {
+				if (!id.startsWith(path.resolve(root, "src/lib/blog/posts")) || !id.endsWith(".md")) return;
+				return { code: rewritePostMarkdown(root, id, source, readManifest(root)), map: null };
+			},
 		},
 		async handleHotUpdate(context) {
 			const postsDirectory = path.resolve(root, "src/lib/blog/posts");

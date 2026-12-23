@@ -3,7 +3,7 @@
 	import "@cofob2/design-system-asciinema-player/styles.css";
 	import { page } from "$app/state";
 	import { resolve } from "$app/paths";
-	import { afterNavigate, replaceState } from "$app/navigation";
+	import { afterNavigate, goto } from "$app/navigation";
 	import {
 		AppShell,
 		BlueLine,
@@ -18,8 +18,8 @@
 	} from "@cofob2/design-system-svelte";
 	import { onMount, type Snippet } from "svelte";
 	import { SvelteURL } from "svelte/reactivity";
-	import { lineRainbowStore } from "$lib/store";
-	import { copyrightEmail, copyrightNotice, siteLicensePath, siteLicenseUrl } from "$lib/license";
+	import { lineRainbowStore } from "#lib/store.ts";
+	import { copyrightEmail, copyrightNotice, siteLicensePath, siteLicenseUrl } from "#lib/license.ts";
 
 	let { children }: { children: Snippet } = $props();
 	let themePreference = $state<ThemePreference>();
@@ -57,7 +57,7 @@
 		}
 	});
 
-	// The router is not ready in the root layout's onMount, so replaceState must run here.
+	// The router is not ready in the root layout's onMount, so the URL cleanup must run here.
 	afterNavigate(({ to }) => {
 		if (!to?.url.searchParams.has("rainbow")) return;
 
@@ -68,7 +68,7 @@
 		url.searchParams.delete("rainbow");
 		// The URL is derived from the current page, not an application route literal.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(url, page.state);
+		void goto(url, { shallow: true, replace: true, state: page.state });
 	});
 </script>
 

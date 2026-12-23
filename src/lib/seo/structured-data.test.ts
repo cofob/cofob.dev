@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { PostMetadata, SocialImageAsset } from "$lib/blog/types";
+import type { PostMetadata, SocialImageAsset } from "#lib/blog/types.ts";
 import { homeStructuredData, postStructuredData, serializeJsonLd } from "./structured-data";
-import { copyrightNotice, siteLicenseUrl } from "$lib/license";
+import { copyrightNotice, siteLicenseUrl } from "#lib/license.ts";
 
 const image: SocialImageAsset = {
 	src: "https://cofob.dev/blog/test/social.png",

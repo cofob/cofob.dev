@@ -1,7 +1,7 @@
-import { dev } from "$app/environment";
+import { dev } from "$app/env";
 import { error } from "@sveltejs/kit";
-import { getPost, getPublicPostEntries } from "$lib/blog/catalog";
-import { getServerComments } from "$lib/server/fediverse-comments";
+import { getPost, getPublicPostEntries } from "#lib/blog/catalog.ts";
+import { getServerComments } from "#lib/server/fediverse-comments.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
 export const entries: EntryGenerator = () => getPublicPostEntries();

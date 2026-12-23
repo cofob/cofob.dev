@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { toPostModel, type PostModelSource } from "$lib/blog/post-model";
+	import { toPostModel, type PostModelSource } from "#lib/blog/post-model.ts";
 	import { PostCard as DesignSystemPostCard } from "@cofob2/design-system-svelte";
 
 	let {
@@ -11,4 +11,5 @@
 	let model = $derived(toPostModel(post, resolve("/blog/[slug]", { slug: post.slug })));
 </script>
 
-<DesignSystemPostCard post={model} {headingLevel} data-latest={latest || undefined} />
+<!-- The design system labels the card with its title only; the accessible name must include all visible text (WCAG 2.5.3). -->
+<DesignSystemPostCard post={model} {headingLevel} data-latest={latest || undefined} aria-label={undefined} />

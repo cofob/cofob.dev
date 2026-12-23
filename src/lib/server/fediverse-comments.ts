@@ -1,5 +1,5 @@
-import { fetchFediverseComments } from "$lib/fediverse/comments";
-import type { CommentsResult } from "$lib/fediverse/types";
+import { fetchFediverseComments } from "#lib/fediverse/comments.ts";
+import type { CommentsResult } from "#lib/fediverse/types.ts";
 
 const FRESH_TTL = 10 * 60 * 1000;
 const ERROR_TTL = 60 * 1000;

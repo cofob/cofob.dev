@@ -100,6 +100,11 @@ describe("blog asset preparation", () => {
 		expect(social).toMatchObject({ width: 1200, height: 630, type: "image/png" });
 		const socialMetadata = await sharp(path.join(root, ".blog-build/static", social.src)).metadata();
 		expect(socialMetadata).toMatchObject({ width: 1200, height: 630, format: "png" });
+		// The site name sits at the bottom of the card; a uniform area means it was laid out off-canvas.
+		const footer = await sharp(path.join(root, ".blog-build/static", social.src))
+			.extract({ left: 64, top: 520, width: 200, height: 60 })
+			.stats();
+		expect(footer.entropy).toBeGreaterThan(0);
 
 		const source = await readFile(path.join(root, "src/lib/blog/posts/test-post.md"), "utf8");
 		const rewritten = rewritePostMarkdown(root, path.join(root, "src/lib/blog/posts/test-post.md"), source, manifest);

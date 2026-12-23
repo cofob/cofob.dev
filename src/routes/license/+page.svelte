@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Container, Heading, Meta, Prose, Section } from "$lib/components";
-	import { copyrightEmail } from "$lib/license";
+	import { Container, Heading, Meta, Prose, Section } from "#lib/components/index.ts";
+	import { copyrightEmail } from "#lib/license.ts";
 </script>
 
 <Meta

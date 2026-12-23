@@ -1,7 +1,10 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
+	// The SvelteKit adapter fills in the Worker entry point and the assets directory during the build.
 	"name": "cofob-dev",
 	"compatibility_date": "2026-07-09",
 	"compatibility_flags": ["nodejs_compat"],
-	"pages_build_output_dir": ".svelte-kit/cloudflare",
+	"routes": [{ "pattern": "cofob.dev", "custom_domain": true }],
+	"workers_dev": true,
+	"preview_urls": true,
 }
