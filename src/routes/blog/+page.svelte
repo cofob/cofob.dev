@@ -81,7 +81,7 @@
 	structuredData={blogStructuredData(data.posts, siteSocialImage)}
 />
 
-<Container size="wide">
+<Container>
 	<Section>
 		<Stack gap="xl">
 			<header>

@@ -157,6 +157,7 @@ describe("MDsveX post rendering", () => {
 		expect(output).toContain('class="cf-alert" data-tone="info"');
 		expect(output).toContain('aria-label="Примечание"');
 		expect(output).toContain('class="cf-sticker"');
+		expect(output).toContain('src="https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp"');
 		expect(output).toContain('alt="Персонаж заявляет, что он не долбоёб"');
 		expect(output).toContain('alt="Лис доволен собой"');
 		expect(output).toContain("https://t.me/addstickers/PhSilver");
@@ -182,6 +183,8 @@ describe("MDsveX post rendering", () => {
 		expect(output).not.toContain("Загрузка плеера");
 		expect(output).not.toContain('class="cf-terminal-code-block"');
 		expect(output).not.toContain("Copy command");
+		expect(output).not.toContain("opens in a new tab");
+		expect(output).toContain('src="https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp"');
 		expect(output).not.toContain("MesloLGS");
 		expect(output).toContain('<figure aria-label="Установка codex-start"><figcaption>');
 		expect(output).not.toContain('<figure aria-label="Демонстрация codex-start в терминале">');

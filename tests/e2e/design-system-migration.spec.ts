@@ -10,19 +10,22 @@ async function visibleThemeToggle(page: import("@playwright/test").Page) {
 	return toggle;
 }
 
-async function waitForHydration(page: import("@playwright/test").Page) {
-	await expect.poll(() => page.evaluate(() => localStorage.getItem("cf-theme"))).not.toBeNull();
-}
-
 test("theme preference cycles and persists across reloads", async ({ page }) => {
 	await page.goto("/");
 	await page.evaluate(() => localStorage.removeItem("cf-theme"));
 	await page.reload();
-	await waitForHydration(page);
 
 	let toggle = await visibleThemeToggle(page);
 	await expect(toggle).toHaveAttribute("data-preference", "system");
-	await toggle.click();
+	// Before hydration, a click is lost, and hydration closes a mobile menu that is already open. Retry both.
+	await expect(async () => {
+		// A visitor who never chose a theme must keep following the system.
+		if ((await toggle.getAttribute("data-preference")) === "system") {
+			expect(await page.evaluate(() => localStorage.getItem("cf-theme"))).toBeNull();
+			await (await visibleThemeToggle(page)).click({ timeout: 1_000 });
+		}
+		await expect(toggle).toHaveAttribute("data-preference", "light", { timeout: 1_000 });
+	}).toPass();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 	await expect.poll(() => page.evaluate(() => localStorage.getItem("cf-theme"))).toBe("light");
 
@@ -42,13 +45,18 @@ test("theme preference cycles and persists across reloads", async ({ page }) => 
 test("mobile navbar opens and remains keyboard operable", async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== "mobile", "The disclosure is shown only at mobile widths.");
 	await page.goto("/");
-	await waitForHydration(page);
 
 	const trigger = page.locator("[data-cf-navbar-trigger]");
+	const navbar = page.locator("[data-cf-navbar]");
 	await expect(trigger).toBeVisible();
-	await trigger.focus();
-	await page.keyboard.press("Enter");
-	await expect(page.locator("[data-cf-navbar]")).toHaveAttribute("data-state", "open");
+	// Before hydration, the native disclosure opens but the controller does not set the state.
+	await expect(async () => {
+		if ((await navbar.getAttribute("data-state")) !== "open") {
+			await trigger.focus();
+			await page.keyboard.press("Enter");
+		}
+		await expect(navbar).toHaveAttribute("data-state", "open", { timeout: 1_000 });
+	}).toPass();
 	await expect(page.getByRole("link", { name: "Blog" })).toBeVisible();
 
 	await page.keyboard.press("Escape");
@@ -76,9 +84,12 @@ test("collapsed navbar keeps the home hero within the tablet rhythm", async ({ p
 
 test("blog search and tag filtering preserve their behavior", async ({ page }) => {
 	await page.goto("/blog/");
-	await waitForHydration(page);
-	await page.getByLabel("Search posts").fill("vibecoding");
-	await expect(page.getByText("1 result", { exact: true })).toBeVisible();
+	// Input before hydration does not start the search, so retry until the result shows.
+	await expect(async () => {
+		await page.getByLabel("Search posts").fill("");
+		await page.getByLabel("Search posts").fill("vibecoding");
+		await expect(page.getByText("1 result", { exact: true })).toBeVisible({ timeout: 1_000 });
+	}).toPass();
 	const result = page.locator(".cf-search-result-card");
 	await expect(result).toContainText("codex-start");
 	await expect(result.locator("mark")).toContainText("vibecoding");
@@ -164,7 +175,8 @@ test("article terminal blocks have prose spacing before and after player hydrati
 				notice.getBoundingClientRect().top - player.getBoundingClientRect().bottom,
 			];
 		});
-		for (const gap of gaps) expect(gap).toBe(16);
+		// Code blocks and figures have 1em. Alerts have 1.5em.
+		expect(gaps).toEqual([16, 24]);
 	};
 	await checkSpacing();
 	await page.unroute("**/*.cast");

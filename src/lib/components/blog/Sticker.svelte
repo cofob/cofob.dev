@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getBlogRenderMode } from "#lib/blog/render-mode.ts";
 	import { Link, Stack, Text } from "@cofob2/design-system-svelte";
 	import type { Component } from "svelte";
 
@@ -20,16 +21,24 @@
 		sourceName: string;
 		sourceUrl: string;
 	} = $props();
+	const renderMode = getBlogRenderMode();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
-<figure>
-	<Stack align="center" gap="xs">
+{#if renderMode === "portable"}
+	<figure>
 		<StickerComponent {alt} {rotation} />
-		<figcaption>
-			<Text as="span" size="sm" tone="muted">
-				Источник: <Link href={sourceUrl} external rel="noopener noreferrer">{sourceName}</Link>
-			</Text>
-		</figcaption>
-	</Stack>
-</figure>
+		<figcaption>Источник: <a href={sourceUrl}>{sourceName}</a></figcaption>
+	</figure>
+{:else}
+	<figure>
+		<Stack align="center" gap="xs">
+			<StickerComponent {alt} {rotation} />
+			<figcaption>
+				<Text as="span" size="sm" tone="muted">
+					Источник: <Link href={sourceUrl} external rel="noopener noreferrer">{sourceName}</Link>
+				</Text>
+			</figcaption>
+		</Stack>
+	</figure>
+{/if}

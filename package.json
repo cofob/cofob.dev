@@ -62,10 +62,10 @@
 		"workerd@1.20261217.1": true
 	},
 	"dependencies": {
-		"@cofob2/design-system-asciinema-player": "0.5.0",
-		"@cofob2/design-system-css": "0.5.0",
-		"@cofob2/design-system-stickers": "^0.2.0",
-		"@cofob2/design-system-svelte": "0.5.0",
+		"@cofob2/design-system-asciinema-player": "0.6.0",
+		"@cofob2/design-system-css": "0.6.0",
+		"@cofob2/design-system-stickers": "^0.3.0",
+		"@cofob2/design-system-svelte": "0.6.0",
 		"@lucide/svelte": "1.96.0",
 		"@resvg/resvg-js": "2.6.2",
 		"domhandler": "^6.0.1",
