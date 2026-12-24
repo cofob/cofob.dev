@@ -38,7 +38,7 @@
 	structuredData={postStructuredData(data.post, siteSocialImage)}
 />
 
-<Container size="wide">
+<Container>
 	<Section>
 		<article lang={data.post.lang}>
 			<Stack gap="xl">

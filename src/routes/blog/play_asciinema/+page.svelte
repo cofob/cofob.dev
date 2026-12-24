@@ -12,7 +12,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<Container size="wide">
+<Container>
 	<Section>
 		<article>
 			<Stack gap="lg">
