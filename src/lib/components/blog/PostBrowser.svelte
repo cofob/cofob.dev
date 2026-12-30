@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { blogHref, tagHref } from "#lib/blog/links.ts";
+	import { preferLanguage } from "#lib/blog/language.ts";
 	import { toPostModel } from "#lib/blog/post-model.ts";
 	import { searchPosts } from "#lib/blog/search.ts";
 	import type { PostSummary, SearchDocument } from "#lib/blog/types.ts";
@@ -18,6 +19,7 @@
 	import PostCard from "./PostCard.svelte";
 
 	let {
+		lang,
 		posts,
 		tags,
 		selectedTag,
@@ -25,6 +27,7 @@
 		pageCount,
 		total,
 	}: {
+		lang: string;
 		posts: PostSummary[];
 		tags: string[];
 		selectedTag?: string;
@@ -37,7 +40,8 @@
 	let searchLoading = $state(false);
 	let searchError = $state(false);
 	let searching = $derived(query.trim().length > 0);
-	let searchResults = $derived(
+	// The search reads all languages. If two versions of a post match, the one in the current language shows.
+	let matches = $derived(
 		searchPosts(
 			(searchIndex ?? []).filter(
 				(post) => !selectedTag || post.tags.some((tag) => tagHref(tag) === tagHref(selectedTag)),
@@ -45,6 +49,15 @@
 			query,
 		),
 	);
+	let searchResults = $derived.by(() => {
+		const shown = new Set(
+			preferLanguage(
+				matches.map(({ post }) => post),
+				lang,
+			),
+		);
+		return matches.filter(({ post }) => shown.has(post));
+	});
 
 	async function loadSearchIndex() {
 		if (searchIndex || searchLoading) return;
@@ -97,9 +110,9 @@
 		{#if tags.length > 0}
 			<nav aria-label="Filter posts by tag">
 				<Inline gap="sm">
-					{@render tagLink("All", blogHref(), !selectedTag)}
+					{@render tagLink("All", blogHref({ lang }), !selectedTag)}
 					{#each tags as tag (tag)}
-						{@render tagLink(tag, tagHref(tag), selectedTag === tag)}
+						{@render tagLink(tag, tagHref(tag, { lang }), selectedTag === tag)}
 					{/each}
 				</Inline>
 			</nav>
@@ -137,7 +150,8 @@
 		<Pagination
 			{page}
 			totalPages={pageCount}
-			getHref={(target) => (selectedTag ? tagHref(selectedTag, target) : blogHref(target))}
+			getHref={(target) =>
+				selectedTag ? tagHref(selectedTag, { page: target, lang }) : blogHref({ page: target, lang })}
 			label="Blog pages"
 		/>
 	{/if}

@@ -56,7 +56,7 @@ export interface PostText {
 export type PostSummary = Omit<PostMetadata, "comments">;
 export type SearchPost = Pick<
 	PostSummary,
-	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags" | "readingMinutes"
+	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags" | "readingMinutes" | "translationKey"
 >;
 export type SearchDocument = SearchPost & Pick<PostText, "sections">;
 export type PostComponent = Component;

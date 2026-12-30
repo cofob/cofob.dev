@@ -13,6 +13,7 @@ These instructions apply to the entire repository. Keep them current when blog a
 - `scripts/blog-text.js` reads the headings, text, and reading time of posts. Complete post text stays in `src/lib/server/`.
 - Make links to tag pages with `tagHref()` from `src/lib/blog/links.ts`. `/blog/?tag=` only redirects.
 - `/blog/search.json` contains the text of all posts. The browser loads it after the reader types a query. Text in component props is not searchable.
+- Lists, tag pages, the archive, search, and the home page show one version of each post. `preferLanguage()` takes the translation in the current language and keeps posts without one. The language is in `?lang=`; English has no parameter. Keep it in links with the helpers of `links.ts`.
 - `src/lib/blog/related.ts` selects adjacent posts, related posts, and the parts of a series.
 - Blog media preparation is implemented in `scripts/blog-assets.js`; do not duplicate that processing in components.
 - RSS and Atom contain complete post bodies. They render post components in `portable` mode through `src/lib/blog/render-mode.ts`.

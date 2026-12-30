@@ -3,7 +3,7 @@ import { getPublicPosts } from "#lib/blog/catalog.ts";
 import { renderAtomFeed, renderRssFeed, type FeedOptions } from "#lib/blog/feed.ts";
 import { tagHref } from "#lib/blog/links.ts";
 import { filterPostsByTag, findTag } from "#lib/blog/list.ts";
-import { languageOf } from "#lib/blog/related.ts";
+import { languageOf } from "#lib/blog/language.ts";
 
 const FORMATS = {
 	rss: { render: renderRssFeed, type: "application/rss+xml" },

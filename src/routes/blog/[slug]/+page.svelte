@@ -2,7 +2,8 @@
 	import { resolve } from "$app/paths";
 	import { siteSocialImage } from "#lib/blog/catalog.ts";
 	import { createCopyController } from "@cofob2/design-system-css";
-	import { tagHref } from "#lib/blog/links.ts";
+	import { languageOf } from "#lib/blog/language.ts";
+	import { blogHref, tagHref } from "#lib/blog/links.ts";
 	import { blogMessages } from "#lib/blog/messages.ts";
 	import { setBlogLanguage } from "#lib/blog/render-mode.ts";
 	import { formatPostDate, languageName } from "#lib/blog/format.ts";
@@ -42,7 +43,7 @@
 	}
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- tagHref uses the resolved route -->
+<!-- eslint-disable svelte/no-navigation-without-resolve -- the link helpers use resolved routes -->
 <Meta
 	title={data.post.title}
 	description={data.post.description}
@@ -68,7 +69,7 @@
 
 				<header>
 					<Stack gap="md">
-						<Link href={resolve("/blog")} underline="hover">← {messages.allPosts}</Link>
+						<Link href={blogHref({ lang: languageOf(data.post) })} underline="hover">← {messages.allPosts}</Link>
 						<Heading level={1} size="2xl">{data.post.title}</Heading>
 						<Text size="lg" tone="muted">{data.post.description}</Text>
 						<Inline gap="sm" align="baseline">
@@ -105,7 +106,7 @@
 							<nav aria-label={messages.postTags}>
 								<Inline gap="sm">
 									{#each data.post.tags as tag (tag)}
-										<a class="cf-link" data-underline="none" href={tagHref(tag)}>
+										<a class="cf-link" data-underline="none" href={tagHref(tag, { lang: languageOf(data.post) })}>
 											<Tag>{tag}</Tag>
 										</a>
 									{/each}

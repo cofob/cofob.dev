@@ -18,6 +18,25 @@ test("code blocks copy the complete source", async ({ page, context }) => {
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("const supportsMdsvex = true;");
 });
 
+test("lists show one version of each post and switch the language", async ({ page }) => {
+	await page.goto("/blog/");
+	const cards = page.locator(".cf-post-card");
+	await expect(cards).toHaveCount(2);
+	await expect(cards.first()).toContainText("Filament settings for Bambu Lab P2S");
+	const languages = page.getByRole("navigation", { name: "Post language" });
+	await languages.getByRole("link", { name: "Русский" }).click();
+	await expect(page).toHaveURL(/\/blog\/\?lang=ru$/);
+	await expect(cards).toHaveCount(2);
+	await expect(cards.first()).toContainText("Настройки филамента");
+	await expect(languages.getByRole("link", { name: "Русский" })).toHaveAttribute("aria-current", "page");
+
+	await cards.first().click();
+	await page.getByRole("link", { name: "3D printing" }).click();
+	await expect(page).toHaveURL(/\/blog\/tags\/3d-printing\/\?lang=ru$/);
+	await expect(cards).toHaveCount(1);
+	await expect(cards).toContainText("Настройки филамента");
+});
+
 test("search finds the text of a post and leads to its section", async ({ page }) => {
 	await page.goto("/blog/");
 	await expect(async () => {

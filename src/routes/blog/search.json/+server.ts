@@ -6,7 +6,7 @@ export const prerender = true;
 
 export function GET() {
 	const posts: SearchDocument[] = getPublicPosts().map(
-		({ slug, title, description, published, updated, lang, tags, readingMinutes }) => ({
+		({ slug, title, description, published, updated, lang, tags, readingMinutes, translationKey }) => ({
 			slug,
 			title,
 			description,
@@ -15,6 +15,7 @@ export function GET() {
 			lang,
 			tags,
 			readingMinutes,
+			translationKey,
 			sections: getPostText(slug).sections,
 		}),
 	);

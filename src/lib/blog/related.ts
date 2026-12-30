@@ -1,26 +1,17 @@
+import { languageOf, preferLanguage } from "./language";
 import type { PostSummary } from "./types";
 
 const SAME_LANGUAGE_FACTOR = 1.5;
-
-export function languageOf(post: Pick<PostSummary, "lang">): string {
-	return post.lang.toLowerCase().split("-")[0];
-}
 
 function isTranslation(post: PostSummary, other: PostSummary): boolean {
 	return Boolean(post.translationKey) && post.translationKey === other.translationKey;
 }
 
-/** One version of each post: the one in the language of `post` if it exists, otherwise all other languages. */
+/** One version of each post, best in the language of `post`. The post stands for its own translations. */
 function readableVersions(posts: PostSummary[], post: PostSummary): PostSummary[] {
-	const language = languageOf(post);
-	const translated = new Set(
-		posts.filter((candidate) => languageOf(candidate) === language).map(({ translationKey }) => translationKey),
-	);
-	return posts.filter(
-		(candidate) =>
-			candidate.slug === post.slug ||
-			(!isTranslation(post, candidate) &&
-				(languageOf(candidate) === language || !candidate.translationKey || !translated.has(candidate.translationKey))),
+	return preferLanguage(
+		posts.filter((candidate) => candidate.slug === post.slug || !isTranslation(post, candidate)),
+		languageOf(post),
 	);
 }
 
