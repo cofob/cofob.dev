@@ -54,6 +54,7 @@ describe("post collection rules", () => {
 		],
 		["a series without a number", { a: ["series: Lab"] }, "seriesOrder is required when series is set"],
 		["tags with one address", { a: ["tags: [3D printing]"], b: ["tags: [3d-printing]"] }, "have the same address"],
+		["a dark cover without a cover", { a: ["coverDark: dark.png"] }, "coverDark needs a cover"],
 		["a tag without letters", { a: ['tags: ["..."]'] }, "tags must contain a letter or a digit"],
 	])("rejects %s", async (_name, files, message) => {
 		await expect(readPosts(files)).rejects.toThrow(message);

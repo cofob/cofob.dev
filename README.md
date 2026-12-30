@@ -35,6 +35,8 @@ Put local media in `static/blog/<post-slug>/` and reference it from Markdown wit
 
 Stickers come from the components of `@cofob2/design-system-stickers`.
 
+An image `name.dark.webp` next to `name.webp` replaces it in the dark theme. `coverDark` does the same for a cover.
+
 Every Markdown image needs meaningful alternative text, for example `![Terminal showing a successful build](build.png)`. The build rejects missing files, remote image sources, and empty Markdown alternatives. A `cover` requires `coverAlt`. Use local `socialImage` and `socialImageAlt` fields as a pair to override the automatically generated 1200×630 social card; the override is normalized to PNG.
 
 Optional `aliases` keep earlier slugs, `translationKey` connects translations of one post, and `series` with `seriesOrder` groups posts. The build rejects conflicts between posts.

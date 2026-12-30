@@ -27,6 +27,8 @@ export interface PostMetadata {
 	tags: string[];
 	draft: boolean;
 	cover?: ResponsiveImageAsset;
+	/** Cover for the dark theme. */
+	coverDark?: ResponsiveImageAsset;
 	socialImage?: SocialImageAsset;
 	comments?: string;
 	/** Earlier slugs, from the oldest to the newest. */

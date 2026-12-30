@@ -1,7 +1,7 @@
 import { render } from "svelte/server";
 import { buildTime, getPublicPosts } from "#lib/blog/catalog.ts";
 import { loadPostComponent } from "#lib/blog/components.ts";
-import { simplifyCodeBlocks } from "#lib/blog/portable-code.ts";
+import { simplifyPortableHtml } from "#lib/blog/portable-html.ts";
 import { createPortableBlogContext } from "#lib/blog/render-mode.ts";
 import { absoluteSiteUrl, getSiteOrigin } from "#lib/blog/url.ts";
 import type { PostSummary } from "#lib/blog/types.ts";
@@ -85,7 +85,7 @@ async function renderPostHtml(post: PostSummary): Promise<string> {
 	const component = await loadPostComponent(post.slug);
 
 	const rendered = render(component, { context: createPortableBlogContext(post.lang) }).body;
-	const body = simplifyCodeBlocks(rendered.replaceAll(/<!--[^]*?-->/g, ""));
+	const body = simplifyPortableHtml(rendered.replaceAll(/<!--[^]*?-->/g, ""));
 	const postUrl = absoluteSiteUrl(`/blog/${post.slug}/`);
 	const content = absolutizeHtmlUrls(body, postUrl);
 	const socialImage = renderContentSocialImage(post);

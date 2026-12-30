@@ -1,8 +1,11 @@
 import type { AnyNode } from "domhandler";
 import { parseDocument } from "htmlparser2";
 
-/** Replace highlighted code blocks with basic HTML, because feeds have no styles and no copy buttons. */
-export function simplifyCodeBlocks(html: string): string {
+/**
+ * Change the parts of a post that need site styles into basic HTML for feeds: highlighted code becomes plain code, and
+ * an image with a dark variant keeps only the light one.
+ */
+export function simplifyPortableHtml(html: string): string {
 	const document = parseDocument(html, { withStartIndices: true, withEndIndices: true });
 	let result = "";
 	let position = 0;
@@ -10,7 +13,13 @@ export function simplifyCodeBlocks(html: string): string {
 	function visit(nodes: AnyNode[]) {
 		for (const node of nodes) {
 			if (!("attribs" in node)) continue;
-			if (!(node.attribs.class ?? "").split(/\s+/).includes("cf-code-block")) {
+			const classes = (node.attribs.class ?? "").split(/\s+/);
+			if (classes.includes("cf-responsive-image__dark") && node.startIndex !== null && node.endIndex !== null) {
+				result += html.slice(position, node.startIndex);
+				position = node.endIndex + 1;
+				continue;
+			}
+			if (!classes.includes("cf-code-block")) {
 				visit(node.children);
 				continue;
 			}

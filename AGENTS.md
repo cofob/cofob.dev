@@ -86,6 +86,7 @@ Keep prose as Markdown where possible. MDsveX 1 uses its own dialect: `_text_` i
 - Displayable raster formats are JPEG, PNG, WebP, AVIF, and GIF. The build auto-orients them and emits WebP at quality `82`, effort `4`.
 - Responsive widths are exactly `480`, `960`, and `1440` pixels when smaller than the source. The source width is added as the largest candidate when it is below 1440; images are never upscaled by the build.
 - Animated GIF/WebP input is opened in animated mode and processed through the same responsive pipeline.
+- To change an image with the theme, put `name.dark.<extension>` next to `name.<extension>` and reference only the light image. This works for Markdown images and local `<img>` elements. The design-system CSS switches the pair, and the browser loads only the visible image. Both images have the same alt text. Feeds, post cards, and social cards use the light image.
 - SVG display images remain SVG and retain their measured intrinsic dimensions.
 - Generated filenames include the first 12 hexadecimal characters of a SHA-256 content hash.
 - A displayed raster source is not published in its original format unless the post also links to it as a download. Linked PDFs, audio, video, archives, and other attachments are copied unchanged with a content-hashed name.
@@ -95,7 +96,7 @@ Markdown images must have meaningful alt text. The build rejects `![](...)`. For
 
 ### Covers and social images
 
-- A cover uses the ordinary responsive-image pipeline and needs `coverAlt`.
+- A cover uses the ordinary responsive-image pipeline and needs `coverAlt`. An optional `coverDark` replaces it in the dark theme.
 - If no `socialImage` is provided, the build generates a 1200×630 PNG card.
 - A local `socialImage` is auto-oriented, cropped with attention positioning, resized to exactly 1200×630, and emitted as a PNG.
 - Cover, social, Markdown, component, recording, and attachment assets owned by the site must be local. Do not add remote media overrides; local social overrides are normalized to 1200×630 PNG.
@@ -146,7 +147,7 @@ Terminal recordings use the local MesloLGS Nerd Font faces in `static/fonts/mesl
 
 Markdown tables are rendered by `src/lib/components/blog/markdown/Table.svelte`. Each export of `markdown/index.ts` replaces the element of the same name in every post. Headings of levels 2 to 4 get an ID and a section link; feeds get plain headings.
 
-Code fences are highlighted at build time by `scripts/code-highlighter.js` with design-system colors. An unknown language stops the build. The info string can have a title and marked lines: ` ```ts title="a.ts" {1,4-6} `. `simplifyCodeBlocks()` turns code into basic HTML for feeds.
+Code fences are highlighted at build time by `scripts/code-highlighter.js` with design-system colors. An unknown language stops the build. The info string can have a title and marked lines: ` ```ts title="a.ts" {1,4-6} `. `simplifyPortableHtml()` turns code into basic HTML for feeds.
 
 Texts around an article use the language of the post. Add them to `src/lib/blog/messages.ts` and read them with `getBlogMessages()`; do not write them in one language in a component. Posts with three or more headings of levels 2 and 3 get a table of contents.
 

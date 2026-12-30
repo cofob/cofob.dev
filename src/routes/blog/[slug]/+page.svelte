@@ -25,6 +25,7 @@
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();
+	const coverSizes = "(min-width: 800px) 1024px, calc(100vw - 2rem)";
 	let Post = $derived(data.Post);
 	let messages = $derived(blogMessages(data.post.lang));
 	setBlogLanguage(() => data.post.lang);
@@ -98,8 +99,9 @@
 
 				{#if data.post.cover}
 					<ResponsiveImage
-						image={{ ...data.post.cover, sizes: "(min-width: 800px) 1024px, calc(100vw - 2rem)" }}
-						priority
+						image={{ ...data.post.cover, sizes: coverSizes }}
+						darkImage={data.post.coverDark && { ...data.post.coverDark, sizes: coverSizes }}
+						priority={!data.post.coverDark}
 						fit="cover"
 					/>
 				{/if}

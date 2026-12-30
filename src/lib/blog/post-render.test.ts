@@ -5,7 +5,7 @@ import LatestPostLink from "#lib/components/blog/LatestPostLink.svelte";
 import CommentThread from "#lib/components/blog/CommentThread.svelte";
 import { SearchResultCard } from "@cofob2/design-system-svelte";
 import { createBlogContext, createPortableBlogContext } from "./render-mode";
-import { simplifyCodeBlocks } from "./portable-code";
+import { simplifyPortableHtml } from "./portable-html";
 import type { PostSummary } from "./types";
 import CodexStart from "./posts/codex-start.md";
 import ExamplePost, { metadata } from "./posts/example-post.md";
@@ -30,11 +30,13 @@ describe("MDsveX post rendering", () => {
 	});
 
 	it("simplifies highlighted code for feeds", () => {
-		const portable = simplifyCodeBlocks(render(ExamplePost, { context: createPortableBlogContext() }).body);
+		const portable = simplifyPortableHtml(render(ExamplePost, { context: createPortableBlogContext() }).body);
 		expect(portable).toContain('<pre><code class="language-ts">const supportsMdsvex = true;</code></pre>');
 		expect(portable).not.toContain("--shiki");
 		expect(portable).not.toContain("<button");
 		expect(portable).toContain("Place an image at");
+		expect(portable).toContain('alt="Diagram of the blog build"');
+		expect(portable.match(/<img/g)).toHaveLength(1);
 	});
 
 	it("renders accessible Markdown tables without exposing Svelte directives as text", () => {

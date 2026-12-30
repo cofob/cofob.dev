@@ -27,6 +27,7 @@ const postSchema = z
 		draft: z.boolean(),
 		cover: z.string().trim().min(1).optional(),
 		coverAlt: z.string().trim().min(1).optional(),
+		coverDark: z.string().trim().min(1).optional(),
 		socialImage: z.string().trim().min(1).optional(),
 		socialImageAlt: z.string().trim().min(1).optional(),
 		comments: z.url().optional(),
@@ -47,6 +48,12 @@ const postSchema = z
 		validatePair(post, context, "series", "seriesOrder");
 		validatePair(post, context, "cover", "coverAlt");
 		validatePair(post, context, "socialImage", "socialImageAlt");
+		if (post.coverDark && !post.cover) {
+			context.addIssue({ code: "custom", path: ["coverDark"], message: "coverDark needs a cover" });
+		}
+		if (post.coverDark && isRemoteAsset(post.coverDark)) {
+			context.addIssue({ code: "custom", path: ["coverDark"], message: "coverDark must reference a local post asset" });
+		}
 		if (post.cover && isRemoteAsset(post.cover)) {
 			context.addIssue({
 				code: "custom",
@@ -120,6 +127,17 @@ export function resolvePostAsset(root, slug, assetUrl, { required = true } = {})
 		sourceKey: path.relative(staticRoot, assetPath).split(path.sep).join("/"),
 		suffix,
 	};
+}
+
+/** Find the dark-theme image next to an image: `chart.png` has `chart.dark.png` or `chart.dark.svg`. */
+export function findDarkVariant(root, slug, resolved) {
+	const { dir, name } = path.parse(resolved.path);
+	if (name.endsWith(".dark")) return;
+	const variants = readdirSync(dir).filter((file) => path.parse(file).name === `${name}.dark`);
+	if (variants.length > 1) throw new Error(`${slug}: ${name} has more than one dark image: ${variants.join(", ")}`);
+	if (variants.length === 0) return;
+	const sourceKey = path.posix.join(path.posix.dirname(resolved.sourceKey), variants[0]);
+	return resolvePostAsset(root, slug, `/${sourceKey.split("/").map(encodeURIComponent).join("/")}`);
 }
 
 function statSafe(filePath) {
@@ -231,6 +249,7 @@ export function readSourcePosts(root, buildTime, includePreviews) {
 				throw new Error(`${entry.name}: comments must be a Mastodon status or Pleroma /notice/ HTTPS URL`);
 			}
 			if (metadata.cover) resolvePostAsset(root, slug, metadata.cover);
+			if (metadata.coverDark) resolvePostAsset(root, slug, metadata.coverDark);
 			if (metadata.socialImage) resolvePostAsset(root, slug, metadata.socialImage);
 			validateMarkdownImages(root, slug, parsed.content);
 
