@@ -1,15 +1,15 @@
 import { render } from "svelte/server";
 import { buildTime, getPublicPosts } from "#lib/blog/catalog.ts";
-import { getPostComponent } from "#lib/blog/components.ts";
+import { loadPostComponent } from "#lib/blog/components.ts";
 import { createPortableBlogContext } from "#lib/blog/render-mode.ts";
 import { absoluteSiteUrl, getSiteOrigin } from "#lib/blog/url.ts";
 import type { PostSummary } from "#lib/blog/types.ts";
 import { escapeXml } from "#lib/blog/xml.ts";
 import { copyrightNotice, siteLicenseUrl } from "#lib/license.ts";
 
-export function renderRssFeed(): string {
+export async function renderRssFeed(): Promise<string> {
 	const posts = getPublicPosts();
-	const items = posts.map((post) => renderRssItem(post)).join("\n");
+	const items = (await Promise.all(posts.map(renderRssItem))).join("\n");
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
@@ -27,9 +27,9 @@ export function renderRssFeed(): string {
 </rss>`;
 }
 
-export function renderAtomFeed(): string {
+export async function renderAtomFeed(): Promise<string> {
 	const posts = getPublicPosts();
-	const entries = posts.map((post) => renderAtomEntry(post)).join("\n");
+	const entries = (await Promise.all(posts.map(renderAtomEntry))).join("\n");
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -46,7 +46,7 @@ export function renderAtomFeed(): string {
 </feed>`;
 }
 
-function renderRssItem(post: PostSummary): string {
+async function renderRssItem(post: PostSummary): Promise<string> {
 	const url = absoluteSiteUrl(`/blog/${post.slug}/`);
 	return `<item>
 		<title>${escapeXml(post.title)}</title>
@@ -59,11 +59,11 @@ function renderRssItem(post: PostSummary): string {
 		<dc:rights>${escapeXml(copyrightNotice)} ${escapeXml(siteLicenseUrl)}</dc:rights>
 		${post.tags.map((tag) => `<category>${escapeXml(tag)}</category>`).join("\n\t\t")}
 		${renderRssMedia(post)}
-		<content:encoded><![CDATA[${renderPostHtml(post).replaceAll("]]>", "]]]]><![CDATA[>")}]]></content:encoded>
+		<content:encoded><![CDATA[${(await renderPostHtml(post)).replaceAll("]]>", "]]]]><![CDATA[>")}]]></content:encoded>
 	</item>`;
 }
 
-function renderAtomEntry(post: PostSummary): string {
+async function renderAtomEntry(post: PostSummary): Promise<string> {
 	const url = absoluteSiteUrl(`/blog/${post.slug}/`);
 	return `<entry>
 		<title>${escapeXml(post.title)}</title>
@@ -76,13 +76,12 @@ function renderAtomEntry(post: PostSummary): string {
 		<link href="${escapeXml(siteLicenseUrl)}" rel="license" />
 		${post.tags.map((tag) => `<category term="${escapeXml(tag)}" />`).join("\n\t\t")}
 		${renderAtomMedia(post)}
-		<content type="html" xml:lang="${escapeXml(post.lang)}">${escapeXml(renderPostHtml(post))}</content>
+		<content type="html" xml:lang="${escapeXml(post.lang)}">${escapeXml(await renderPostHtml(post))}</content>
 	</entry>`;
 }
 
-function renderPostHtml(post: PostSummary): string {
-	const component = getPostComponent(post.slug);
-	if (!component) throw new Error(`Missing component for published post ${post.slug}`);
+async function renderPostHtml(post: PostSummary): Promise<string> {
+	const component = await loadPostComponent(post.slug);
 
 	const body = render(component, { context: createPortableBlogContext() }).body.replaceAll(/<!--[^]*?-->/g, "");
 	const postUrl = absoluteSiteUrl(`/blog/${post.slug}/`);

@@ -33,9 +33,11 @@ Set the optional `updated` field to a timezone-qualified ISO timestamp when a pu
 
 Put local media in `static/blog/<post-slug>/` and reference it from Markdown with a relative URL. Displayed JPEG, PNG, WebP, AVIF, and GIF images are automatically converted to responsive WebP variants up to 1440 pixels wide; SVG remains SVG. The generated markup includes intrinsic dimensions and mobile-friendly `srcset` data. Original raster files are published only when explicitly linked as downloads. Video, audio, terminal recordings, PDFs, and other linked post-local attachments are copied into the deployment with content-hashed names.
 
-Reusable stickers live in `static/stickers/<sticker-pack>/` and are referenced with an absolute `/stickers/...` path. They use the same image optimization pipeline, but their generated asset keys are shared across posts instead of being nested below a post slug.
+Stickers come from the components of `@cofob2/design-system-stickers`.
 
 Every Markdown image needs meaningful alternative text, for example `![Terminal showing a successful build](build.png)`. The build rejects missing files, remote image sources, and empty Markdown alternatives. A `cover` requires `coverAlt`. Use local `socialImage` and `socialImageAlt` fields as a pair to override the automatically generated 1200×630 social card; the override is normalized to PNG.
+
+Optional `aliases` keep earlier slugs, `translationKey` connects translations of one post, and `series` with `seriesOrder` groups posts. The build rejects conflicts between posts.
 
 Set the optional `comments` field to a public Mastodon status URL or Pleroma/Akkoma `/notice/` URL to use its replies as blog comments. Node and Cloudflare builds fetch comments server-side and degrade to a browser retry plus a link to the original thread if its API is unavailable.
 

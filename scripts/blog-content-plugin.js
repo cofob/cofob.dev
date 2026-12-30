@@ -7,11 +7,14 @@ import {
 	readSourcePosts,
 	resolvePostAsset,
 } from "./blog-content.js";
+import { analyzePostText } from "./blog-text.js";
 
 const CATALOG_ID = "virtual:blog-catalog";
 const COMPONENTS_ID = "virtual:blog-components";
+const TEXT_ID = "virtual:blog-text";
 const RESOLVED_CATALOG_ID = `\0${CATALOG_ID}`;
 const RESOLVED_COMPONENTS_ID = `\0${COMPONENTS_ID}`;
+const RESOLVED_TEXT_ID = `\0${TEXT_ID}`;
 
 function readManifest(root) {
 	if (process.env.BLOG_ASSETS_PREPARED !== "1") return;
@@ -177,24 +180,38 @@ export function blogContentPlugin({ buildTime }) {
 		resolveId(id) {
 			if (id === CATALOG_ID) return RESOLVED_CATALOG_ID;
 			if (id === COMPONENTS_ID) return RESOLVED_COMPONENTS_ID;
+			if (id === TEXT_ID) return RESOLVED_TEXT_ID;
 		},
-		load(id) {
-			if (id !== RESOLVED_CATALOG_ID && id !== RESOLVED_COMPONENTS_ID) return;
+		async load(id) {
+			if (![RESOLVED_CATALOG_ID, RESOLVED_COMPONENTS_ID, RESOLVED_TEXT_ID].includes(id)) return;
 			const manifest = readManifest(root);
 			const effectiveBuildTime = manifest?.buildTime ?? buildTime;
-			const posts = readSourcePosts(root, effectiveBuildTime, includePreviews).map((post) =>
-				resolvePost(root, post, manifest),
-			);
+			const sourcePosts = readSourcePosts(root, effectiveBuildTime, includePreviews);
 
-			if (id === RESOLVED_CATALOG_ID) {
-				return `export const buildTime = ${JSON.stringify(effectiveBuildTime)};\nexport const siteSocialImage = ${JSON.stringify(
-					manifest?.siteSocialImage,
-				)};\nexport const posts = [${posts.map(serializePost).join(",")}];`;
+			if (id === RESOLVED_COMPONENTS_ID) {
+				const entries = sourcePosts.map(
+					(post) => `${JSON.stringify(post.slug)}: () => import(${JSON.stringify(post.modulePath)})`,
+				);
+				return `export const postLoaders = {${entries.join(",")}};`;
 			}
 
-			const imports = posts.map((post, index) => `import Post${index} from ${JSON.stringify(post.modulePath)};`);
-			const entries = posts.map((post, index) => `${JSON.stringify(post.slug)}: Post${index}`);
-			return `${imports.join("\n")}\nexport const postComponents = {${entries.join(",")}};`;
+			const texts = await Promise.all(sourcePosts.map((post) => analyzePostText(post.slug, post.source)));
+			if (id === RESOLVED_TEXT_ID) {
+				const entries = sourcePosts.map((post, index) => {
+					const { headings, sections } = texts[index];
+					return [post.slug, { headings, sections }];
+				});
+				return `export const postTexts = ${JSON.stringify(Object.fromEntries(entries))};`;
+			}
+
+			const posts = sourcePosts.map((post, index) => ({
+				...resolvePost(root, post, manifest),
+				readingMinutes: texts[index].readingMinutes,
+			}));
+
+			return `export const buildTime = ${JSON.stringify(effectiveBuildTime)};\nexport const siteSocialImage = ${JSON.stringify(
+				manifest?.siteSocialImage,
+			)};\nexport const posts = [${posts.map(serializePost).join(",")}];`;
 		},
 		transform: {
 			// MDsveX compiles Markdown in a "pre" transform, so the source must be rewritten in an earlier one.
@@ -214,7 +231,7 @@ export function blogContentPlugin({ buildTime }) {
 				await prepareBlogAssets({ root, includePreviews: true });
 			}
 
-			for (const id of [RESOLVED_CATALOG_ID, RESOLVED_COMPONENTS_ID]) {
+			for (const id of [RESOLVED_CATALOG_ID, RESOLVED_COMPONENTS_ID, RESOLVED_TEXT_ID]) {
 				const module = context.server.moduleGraph.getModuleById(id);
 				if (module) context.server.moduleGraph.invalidateModule(module);
 			}

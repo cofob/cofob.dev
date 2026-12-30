@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { readFileSync, readdirSync } from "node:fs";
 import { spawn } from "node:child_process";
 
 const port = 41000 + (process.pid % 1000);
@@ -150,6 +151,17 @@ try {
 	);
 	assert.equal(rejectedAsciinemaPlayer.status, 200);
 	assert.match(await rejectedAsciinemaPlayer.text(), /Asciinema source must be a local content-hashed \.cast asset/);
+
+	// Each post must have its own browser chunk.
+	const clientRoot = "build/client/_app";
+	const clientScripts = readdirSync(clientRoot, { recursive: true }).filter((file) => file.endsWith(".js"));
+	const chunksWith = (text) =>
+		clientScripts.filter((file) => readFileSync(`${clientRoot}/${file}`, "utf8").includes(text));
+	const codexChunks = chunksWith("До этого был pi-start");
+	const filamentChunks = chunksWith("FilHub PLA High Speed");
+	assert.equal(codexChunks.length, 1);
+	assert.equal(filamentChunks.length, 1);
+	assert.notEqual(codexChunks[0], filamentChunks[0]);
 
 	const missing = await fetch(`${origin}/missing`);
 	assert.equal(missing.status, 404);

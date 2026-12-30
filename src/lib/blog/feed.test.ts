@@ -19,8 +19,8 @@ describe("portable feed content", () => {
 	it.each([
 		["RSS", renderRssFeed],
 		["Atom", renderAtomFeed],
-	])("simplifies complex post components in %s", (_name, renderFeed) => {
-		const output = renderFeed();
+	])("simplifies complex post components in %s", async (_name, renderFeed) => {
+		const output = await renderFeed();
 		expect(output).toContain("@cofob wrote:");
 		expect(output).toContain("Warning!");
 		expect(output).toContain("Note:");
@@ -43,8 +43,8 @@ describe("portable feed content", () => {
 	it.each([
 		["RSS", renderRssFeed, "rss"],
 		["Atom", renderAtomFeed, "atom"],
-	])("produces a parseable %s feed with every public post", (_name, renderFeed, expectedType) => {
-		const output = renderFeed();
+	])("produces a parseable %s feed with every public post", async (_name, renderFeed, expectedType) => {
+		const output = await renderFeed();
 		const parsed = parseFeed(output);
 		expect(parsed).not.toBeNull();
 		expect(parsed?.type).toBe(expectedType);
@@ -60,14 +60,14 @@ describe("portable feed content", () => {
 		expect(() => parseDocument(output, { xmlMode: true })).not.toThrow();
 	});
 
-	it("uses the social image as feed media and the first article image", () => {
+	it("uses the social image as feed media and the first article image", async () => {
 		const post = getPublicPosts()[0];
 		const image = post.socialImage;
 		expect(image).toBeDefined();
 		if (!image) throw new Error("Published test post needs a social image");
 		const imageUrl = absoluteSiteUrl(image.src);
 
-		const rss = renderRssFeed();
+		const rss = await renderRssFeed();
 		expect(rss).toContain('xmlns:media="http://search.yahoo.com/mrss/"');
 		expect(rss).toContain(
 			`<media:content url="${imageUrl}" type="${image.type}" medium="image" width="${image.width}" height="${image.height}">`,
@@ -76,18 +76,18 @@ describe("portable feed content", () => {
 		const rssContent = rss.slice(rss.indexOf("<content:encoded>"));
 		expect(rssContent.indexOf(`<img src="${imageUrl}"`)).toBe(rssContent.indexOf("<img"));
 
-		const atom = renderAtomFeed();
+		const atom = await renderAtomFeed();
 		expect(atom).toContain(`<link rel="enclosure" href="${imageUrl}" type="${image.type}" />`);
 		const atomContent = atom.slice(atom.indexOf('<content type="html"'));
 		expect(atomContent.indexOf(`&lt;img src=&quot;${imageUrl}&quot;`)).toBe(atomContent.indexOf("&lt;img"));
 	});
 
-	it("publishes the content license in RSS and Atom", () => {
-		const rss = renderRssFeed();
+	it("publishes the content license in RSS and Atom", async () => {
+		const rss = await renderRssFeed();
 		expect(rss).toContain(`<copyright>${copyrightNotice}</copyright>`);
 		expect(rss).toContain(`<dc:rights>${copyrightNotice} ${siteLicenseUrl}</dc:rights>`);
 
-		const atom = renderAtomFeed();
+		const atom = await renderAtomFeed();
 		expect(atom).toContain(`<rights>${copyrightNotice}</rights>`);
 		expect(atom).toContain(`<link href="${siteLicenseUrl}" rel="license" />`);
 	});

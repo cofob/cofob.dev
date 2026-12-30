@@ -15,7 +15,7 @@ describe("MDsveX post rendering", () => {
 		const output = render(ExamplePost).body;
 		expect(metadata.title).toBe("Example blog post");
 		expect(metadata.draft).toBe(true);
-		expect(output).toContain("<h2>A section heading</h2>");
+		expect(output).toContain('<h2 id="a-section-heading">A section heading</h2>');
 		expect(output).toContain('<pre tabindex="0" role="region" aria-label="Scrollable code example in ts"');
 	});
 
@@ -37,6 +37,8 @@ describe("MDsveX post rendering", () => {
 			lang: "en",
 			tags: ["testing"],
 			draft: false,
+			aliases: [],
+			readingMinutes: 1,
 			isPublic: true,
 		};
 		const output = render(PostCard, { props: { post } }).body;
@@ -54,6 +56,8 @@ describe("MDsveX post rendering", () => {
 			lang: "en",
 			tags: ["testing"],
 			draft: false,
+			aliases: [],
+			readingMinutes: 1,
 			isPublic: true,
 		};
 		const output = render(LatestPostLink, { props: { post } }).body;

@@ -2,11 +2,14 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
+import { tagSlug } from "../src/lib/blog/tag-slug.ts";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const MARKDOWN_IMAGE_PATTERN = /!\[([^\]]*)\]\((<[^>]+>|[^\s)]+)(?:\s+["'][^"']*["'])?\)/g;
 export const MARKDOWN_LINK_PATTERN = /(?<!!)\[([^\]]+)\]\((<[^>]+>|[^\s)]+)(?:\s+["'][^"']*["'])?\)/g;
 
+/** Addresses below /blog/ that belong to site pages. */
+const RESERVED_SLUGS = new Set(["archive", "feeds", "tags"]);
 const LANGUAGE_PATTERN = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
 const dateTimeSchema = z.preprocess(
 	(value) => (value instanceof Date ? value.toISOString() : value),
@@ -27,6 +30,10 @@ const postSchema = z
 		socialImage: z.string().trim().min(1).optional(),
 		socialImageAlt: z.string().trim().min(1).optional(),
 		comments: z.url().optional(),
+		aliases: z.array(z.string().regex(SLUG_PATTERN, "aliases must be lower-kebab-case slugs")).default([]),
+		translationKey: z.string().regex(SLUG_PATTERN, "translationKey must be lower-kebab-case").optional(),
+		series: z.string().trim().min(1).max(80).optional(),
+		seriesOrder: z.number().int().positive().optional(),
 	})
 	.strict()
 	.superRefine((post, context) => {
@@ -34,6 +41,10 @@ const postSchema = z
 		if (new Set(normalizedTags).size !== normalizedTags.length) {
 			context.addIssue({ code: "custom", path: ["tags"], message: "tags must be unique (case-insensitive)" });
 		}
+		if (post.tags.some((tag) => !tagSlug(tag))) {
+			context.addIssue({ code: "custom", path: ["tags"], message: "tags must contain a letter or a digit" });
+		}
+		validatePair(post, context, "series", "seriesOrder");
 		validatePair(post, context, "cover", "coverAlt");
 		validatePair(post, context, "socialImage", "socialImageAlt");
 		if (post.cover && isRemoteAsset(post.cover)) {
@@ -151,11 +162,59 @@ function validateMarkdownImages(root, slug, source) {
 	}
 }
 
+/** Check the rules that need more than one post. Drafts take part, so that a conflict shows before publication. */
+function validateCollection(posts) {
+	const claim = (owners, key, slug, describe) => {
+		if (owners.has(key)) throw new Error(`${slug}.md: ${describe(owners.get(key))}`);
+		owners.set(key, slug);
+	};
+	const slugs = new Map(posts.map((post) => [post.slug, post.slug]));
+	const translations = new Map();
+	const seriesParts = new Map();
+	const tags = new Map();
+
+	for (const post of posts) {
+		for (const slug of [post.slug, ...post.aliases]) {
+			if (RESERVED_SLUGS.has(slug)) throw new Error(`${post.slug}.md: ${slug} is a reserved blog address`);
+		}
+		for (const alias of post.aliases) {
+			claim(slugs, alias, post.slug, (owner) => `alias ${alias} is already used by ${owner}.md`);
+		}
+		if (post.translationKey) {
+			const language = post.lang.toLowerCase();
+			claim(
+				translations,
+				`${post.translationKey}\n${language}`,
+				post.slug,
+				(owner) => `${owner}.md is already the ${language} translation of ${post.translationKey}`,
+			);
+		}
+		if (post.series) {
+			// Translations of one part share its number.
+			const key = `${post.series.toLowerCase()}\n${post.lang.toLowerCase()}\n${post.seriesOrder}`;
+			claim(
+				seriesParts,
+				key,
+				post.slug,
+				(owner) => `${owner}.md is already part ${post.seriesOrder} of ${post.series}`,
+			);
+		}
+		for (const tag of post.tags) {
+			const slug = tagSlug(tag);
+			const label = tag.toLocaleLowerCase();
+			if ((tags.get(slug) ?? label) !== label) {
+				throw new Error(`${post.slug}.md: tags "${tag}" and "${tags.get(slug)}" have the same address ${slug}`);
+			}
+			tags.set(slug, label);
+		}
+	}
+}
+
 export function readSourcePosts(root, buildTime, includePreviews) {
 	const directory = path.resolve(root, "src/lib/blog/posts");
 	const buildTimestamp = Date.parse(buildTime);
 
-	return readdirSync(directory, { withFileTypes: true })
+	const posts = readdirSync(directory, { withFileTypes: true })
 		.filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
 		.map((entry) => {
 			const slug = entry.name.slice(0, -3);
@@ -183,7 +242,10 @@ export function readSourcePosts(root, buildTime, includePreviews) {
 				modulePath: `/src/lib/blog/posts/${entry.name}`,
 				source: parsed.content,
 			};
-		})
+		});
+	validateCollection(posts);
+
+	return posts
 		.filter((post) => includePreviews || post.isPublic)
 		.sort((left, right) => Date.parse(right.published) - Date.parse(left.published));
 }

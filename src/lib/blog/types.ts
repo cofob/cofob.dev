@@ -29,7 +29,26 @@ export interface PostMetadata {
 	cover?: ResponsiveImageAsset;
 	socialImage?: SocialImageAsset;
 	comments?: string;
+	/** Earlier slugs, from the oldest to the newest. */
+	aliases: string[];
+	/** Shared by all translations of one post. */
+	translationKey?: string;
+	series?: string;
+	seriesOrder?: number;
+	readingMinutes: number;
 	isPublic: boolean;
+}
+
+export interface PostHeading {
+	id: string;
+	label: string;
+	depth: number;
+}
+
+export interface PostText {
+	headings: PostHeading[];
+	/** The first section has no ID when text comes before the first heading. */
+	sections: Array<{ id?: string; heading: string; text: string }>;
 }
 
 export type PostSummary = Omit<PostMetadata, "comments">;

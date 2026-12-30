@@ -5,7 +5,11 @@ declare module "virtual:blog-catalog" {
 }
 
 declare module "virtual:blog-components" {
-	export const postComponents: Record<string, import("./lib/blog/types").PostComponent>;
+	export const postLoaders: Record<string, () => Promise<{ default: import("./lib/blog/types").PostComponent }>>;
+}
+
+declare module "virtual:blog-text" {
+	export const postTexts: Record<string, import("./lib/blog/types").PostText>;
 }
 
 declare module "*.md" {

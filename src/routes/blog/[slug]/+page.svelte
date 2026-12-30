@@ -2,7 +2,6 @@
 	import { resolve } from "$app/paths";
 	import { siteSocialImage } from "#lib/blog/catalog.ts";
 	import { formatPostDate } from "#lib/blog/format.ts";
-	import { getPostComponent } from "#lib/blog/components.ts";
 	import {
 		Alert,
 		Container,
@@ -22,7 +21,7 @@
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();
-	let Post = $derived(getPostComponent(data.post.slug));
+	let Post = $derived(data.Post);
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- tag links append a query to the resolved blog route -->
