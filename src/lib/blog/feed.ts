@@ -1,5 +1,6 @@
 import { render } from "svelte/server";
 import { buildTime, getPublicPosts } from "#lib/blog/catalog.ts";
+import { originalPostPath } from "#lib/blog/addresses.ts";
 import { loadPostComponent } from "#lib/blog/components.ts";
 import { simplifyPortableHtml } from "#lib/blog/portable-html.ts";
 import { createPortableBlogContext } from "#lib/blog/render-mode.ts";
@@ -73,7 +74,7 @@ async function renderRssItem(post: PostSummary): Promise<string> {
 	return `<item>
 		<title>${escapeXml(post.title)}</title>
 		<link>${escapeXml(url)}</link>
-		<guid isPermaLink="true">${escapeXml(url)}</guid>
+		<guid isPermaLink="true">${escapeXml(absoluteSiteUrl(originalPostPath(post)))}</guid>
 		<description>${escapeXml(post.description)}</description>
 		<pubDate>${new Date(post.published).toUTCString()}</pubDate>
 		<dc:date>${new Date(post.updated ?? post.published).toISOString()}</dc:date>
@@ -89,7 +90,7 @@ async function renderAtomEntry(post: PostSummary): Promise<string> {
 	const url = absoluteSiteUrl(`/blog/${post.slug}/`);
 	return `<entry>
 		<title>${escapeXml(post.title)}</title>
-		<id>${escapeXml(url)}</id>
+		<id>${escapeXml(absoluteSiteUrl(originalPostPath(post)))}</id>
 		<link href="${escapeXml(url)}" />
 		<published>${new Date(post.published).toISOString()}</published>
 		<updated>${new Date(post.updated ?? post.published).toISOString()}</updated>

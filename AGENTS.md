@@ -52,7 +52,7 @@ The asset pipeline is local-only. Do not add remote object-storage/CDN upload mo
 
 ## Creating a blog post
 
-1. Copy `src/lib/blog/posts/example-post.md` to `src/lib/blog/posts/<slug>.md`.
+1. Run `npm run new:post -- <slug> --title "Title" --lang ru`. For a translation, add `--translation-of <slug>`; the command connects both posts. `example-post.md` shows the authoring features.
 2. Use a lowercase kebab-case filename. The filename is the public slug.
 3. Keep the frontmatter schema exact; unknown fields fail validation.
 4. Put post-specific local assets in `static/blog/<slug>/`.
@@ -71,12 +71,14 @@ Frontmatter fields:
 - `draft`: required boolean.
 - `cover` and `coverAlt`: optional pair; either supply both or neither.
 - `socialImage` and `socialImageAlt`: optional pair; either supply both or neither.
-- `aliases`: earlier slugs of the post, from the oldest to the newest.
-- `translationKey`: optional key shared by all translations of one post, one post for each language.
+- `aliases`: earlier slugs of the post, from the oldest to the newest. To rename a post, rename the file and its media directory and add the old slug at the end. Old addresses redirect with 301.
+- `translationKey`: optional key shared by all translations of one post, one post for each language. Each version links to the others and has `hreflang` links.
 - `series` and `seriesOrder`: optional pair; the number is unique in the series for each language.
 - `comments`: optional HTTPS Mastodon status, Pleroma/Akkoma `/notice/`, or `/users/.../statuses/...` URL. Do not import the comments UI into a post manually.
 
 `archive`, `feeds`, and `tags` are reserved slugs. Two different tags must not have the same address from `src/lib/blog/tag-slug.ts`.
+
+The build checks links to the blog: posts, `#sections`, tags, and local files must exist, and a public post must not link to a draft.
 
 Keep prose as Markdown where possible. MDsveX 1 uses its own dialect: `_text_` is emphasis, `*text*` is strong, code blocks need backtick fences, and `{` must be escaped as `\{` in prose. Inside a component, put a blank line between text and a block component such as `Sticker`; otherwise the component is rendered inside a paragraph, which is invalid HTML. Put imports and data needed by MDsveX components in a top-level `<script>` block. Do not put an `h1` in the post body.
 
@@ -189,6 +191,7 @@ Feed rendering passes `createPortableBlogContext(lang)` to Svelte’s server ren
 - Tags have feeds at `/blog/tags/<tag>/rss.xml` and `atom.xml`, languages at `/blog/feeds/<lang>/rss.xml` and `atom.xml`. They use `src/lib/server/feed-response.ts` and the same rules as the main feeds.
 - `/rss.xml` and `/atom.xml` contain every public post and complete portable article HTML.
 - A post's social image must be the first image in its portable article HTML. RSS also exposes it through Media RSS metadata; Atom exposes it as a `rel="enclosure"` link. Do not let an inline image or sticker become the inferred feed cover.
+- Feed GUIDs and IDs use the first address of a post from `originalPostPath()`. Keep the oldest alias, or a renamed post becomes new for subscribers.
 - RSS uses `content:encoded` CDATA; Atom uses escaped `<content type="html">`. Preserve the existing XML escaping and RSS `]]>` splitting.
 - Every URL inside feed article HTML must be absolute. Keep URL normalization in `absolutizeHtmlUrls`, including every `srcset` candidate.
 - RSS and Atom titles, canonical links, IDs/GUIDs, publication/update timestamps, language, categories, descriptions, and self-links must remain present.

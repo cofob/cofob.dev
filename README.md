@@ -25,7 +25,7 @@ Run the core validation suite with `npm test`. It performs Svelte type checking,
 
 ## Blog authoring
 
-Blog posts live in `src/lib/blog/posts/` as MDsveX-flavoured Markdown. Copy `example-post.md` to a lower-kebab-case filename and update its frontmatter. A post is public only when `draft` is `false` and its `published` timestamp has passed at build time; scheduled posts therefore appear on the next deployment.
+Blog posts live in `src/lib/blog/posts/` as MDsveX-flavoured Markdown. Create one with `npm run new:post -- <slug> --title "Title" --lang ru`, or a translation with `--translation-of <slug>`. A post is public only when `draft` is `false` and its `published` timestamp has passed at build time; scheduled posts therefore appear on the next deployment.
 
 Set `tags` to a unique list of up to 12 short labels. Tags appear on post cards and article pages, are included in feeds and structured data, and have pages with feeds at `/blog/tags/<tag>/`. The blog paginates SSR results in groups of 10. The archive is at `/blog/archive/`. The search index with the text of all posts is prerendered to `/blog/search.json`, but the browser only downloads it after the reader enters a search query.
 
@@ -39,7 +39,7 @@ An image `name.dark.webp` next to `name.webp` replaces it in the dark theme. `co
 
 Every Markdown image needs meaningful alternative text, for example `![Terminal showing a successful build](build.png)`. The build rejects missing files, remote image sources, and empty Markdown alternatives. A `cover` requires `coverAlt`. Use local `socialImage` and `socialImageAlt` fields as a pair to override the automatically generated 1200×630 social card; the override is normalized to PNG.
 
-Optional `aliases` keep earlier slugs, `translationKey` connects translations of one post, and `series` with `seriesOrder` groups posts. The build rejects conflicts between posts.
+Optional `aliases` redirect earlier slugs, `translationKey` connects translations of one post, and `series` with `seriesOrder` groups posts. The build rejects conflicts between posts and broken links inside the blog.
 
 Set the optional `comments` field to a public Mastodon status URL or Pleroma/Akkoma `/notice/` URL to use its replies as blog comments. Node and Cloudflare builds fetch comments server-side and degrade to a browser retry plus a link to the original thread if its API is unavailable.
 

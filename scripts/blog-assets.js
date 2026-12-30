@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import satori from "satori";
+import { validatePostLinks } from "./blog-links.js";
 import sharp from "sharp";
 import {
 	MARKDOWN_IMAGE_PATTERN,
@@ -371,7 +372,9 @@ async function emitSiteSocialImage(writer, root) {
 export async function prepareBlogAssets({ root = process.cwd(), includePreviews = false } = {}) {
 	const prefix = "blog";
 	const buildTime = new Date().toISOString();
-	const posts = readSourcePosts(root, buildTime, includePreviews);
+	const allPosts = readSourcePosts(root, buildTime, true);
+	await validatePostLinks(root, allPosts);
+	const posts = allPosts.filter((post) => includePreviews || post.isPublic);
 	const buildRoot = path.resolve(root, ".blog-build");
 	const stageRoot = path.join(buildRoot, "static");
 	await rm(buildRoot, { recursive: true, force: true });

@@ -13,6 +13,7 @@ export interface BlogMessages {
 	recordingFailed: string;
 	openRecording: string;
 	openRecordingFile: string;
+	translations: string;
 	olderPost: string;
 	newerPost: string;
 	adjacentPosts: string;
@@ -35,6 +36,7 @@ const en: BlogMessages = {
 	recordingFailed: "The player did not load",
 	openRecording: "Open the recording in the player",
 	openRecordingFile: "Open the recording file",
+	translations: "Read in another language",
 	olderPost: "Older post",
 	newerPost: "Newer post",
 	adjacentPosts: "Older and newer posts",
@@ -57,6 +59,7 @@ const ru: BlogMessages = {
 	recordingFailed: "Плеер не загрузился",
 	openRecording: "Открыть запись в плеере",
 	openRecordingFile: "Открыть запись напрямую",
+	translations: "Читать на другом языке",
 	olderPost: "Предыдущий пост",
 	newerPost: "Следующий пост",
 	adjacentPosts: "Соседние посты",

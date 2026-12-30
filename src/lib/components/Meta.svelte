@@ -23,6 +23,7 @@
 		published,
 		updated,
 		noindex = false,
+		alternates = [],
 		structuredData,
 	}: {
 		title: string;
@@ -34,6 +35,8 @@
 		published?: string;
 		updated?: string;
 		noindex?: boolean;
+		/** All language versions of the page, itself included. */
+		alternates?: Array<{ lang: string; path: string }>;
 		structuredData?: JsonLdDocument;
 	} = $props();
 	let fullTitle = $derived(`${title} — cofob.dev`);
@@ -50,6 +53,9 @@
 <svelte:head>
 	<title>{fullTitle}</title>
 	<link rel="canonical" href={canonical} />
+	{#each alternates as alternate (alternate.lang)}
+		<link rel="alternate" hreflang={alternate.lang} href={absoluteSiteUrl(alternate.path)} />
+	{/each}
 
 	<meta content="#7dd3fc" name="theme-color" />
 	<meta content={lang} name="language" />

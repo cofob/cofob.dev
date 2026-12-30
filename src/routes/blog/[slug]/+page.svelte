@@ -5,7 +5,7 @@
 	import { tagHref } from "#lib/blog/links.ts";
 	import { blogMessages } from "#lib/blog/messages.ts";
 	import { setBlogLanguage } from "#lib/blog/render-mode.ts";
-	import { formatPostDate } from "#lib/blog/format.ts";
+	import { formatPostDate, languageName } from "#lib/blog/format.ts";
 	import {
 		Alert,
 		Card,
@@ -52,6 +52,7 @@
 	lang={data.post.lang}
 	published={data.post.published}
 	updated={data.post.updated}
+	alternates={data.translations}
 	structuredData={postStructuredData(data.post, siteSocialImage)}
 />
 
@@ -85,6 +86,21 @@
 							{/if}
 							<Text as="span" size="sm" tone="muted">{messages.readingTime(data.post.readingMinutes)}</Text>
 						</Inline>
+						{#if data.translations.length > 0}
+							<nav aria-label={messages.translations}>
+								<Inline gap="sm">
+									{#each data.translations.filter(({ slug }) => slug !== data.post.slug) as version (version.slug)}
+										<Link
+											href={resolve("/blog/[slug]", { slug: version.slug })}
+											hreflang={version.lang}
+											lang={version.lang}
+										>
+											{languageName(version.lang)}
+										</Link>
+									{/each}
+								</Inline>
+							</nav>
+						{/if}
 						{#if data.post.tags.length > 0}
 							<nav aria-label={messages.postTags}>
 								<Inline gap="sm">

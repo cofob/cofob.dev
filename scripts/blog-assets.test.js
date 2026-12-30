@@ -52,6 +52,10 @@ coverAlt: A red test image
 [Read another post](/blog/another-post/)
 `,
 	);
+	await writeFile(
+		path.join(root, "src/lib/blog/posts/another-post.md"),
+		"---\ntitle: Another\ndescription: A linked post.\npublished: 2025-01-01T10:00:00+00:00\ndraft: false\n---\n\nText\n",
+	);
 	await sharp({ create: { width: 1600, height: 900, channels: 4, background: "#dc2626" } })
 		.png()
 		.toFile(path.join(root, "static/blog/test-post/hero.png"));

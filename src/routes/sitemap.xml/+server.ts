@@ -1,4 +1,5 @@
 import { buildTime, getPublicPosts, siteSocialImage } from "#lib/blog/catalog.ts";
+import { postTranslations } from "#lib/blog/addresses.ts";
 import { tagHref } from "#lib/blog/links.ts";
 import { collectTags, filterPostsByTag } from "#lib/blog/list.ts";
 import { absoluteSiteUrl } from "#lib/blog/url.ts";
@@ -30,8 +31,16 @@ export async function GET() {
 			changefreq: "weekly",
 			lastmod: latestPostChange.slice(0, 10),
 			images: siteSocialImage ? [siteSocialImage.src] : [],
+			alternates: [],
 		},
-		{ path: "/blog/", priority: "0.8", changefreq: "weekly", lastmod: latestPostChange.slice(0, 10) },
+		{
+			path: "/blog/",
+			priority: "0.8",
+			changefreq: "weekly",
+			lastmod: latestPostChange.slice(0, 10),
+			images: [],
+			alternates: [],
+		},
 	];
 	const changed = (post: { published: string; updated?: string }) => (post.updated ?? post.published).slice(0, 10);
 	const listPages = [
@@ -41,9 +50,10 @@ export async function GET() {
 			path: tagHref(tag),
 			lastmod: filterPostsByTag(posts, tag).map(changed).sort().at(-1) ?? latestPostChange.slice(0, 10),
 		})),
-	].map((page) => ({ ...page, priority: "0.4", changefreq: "weekly", images: [] }));
+	].map((page) => ({ ...page, priority: "0.4", changefreq: "weekly", images: [], alternates: [] }));
 	const postPages = posts.map((post) => ({
 		path: `/blog/${post.slug}/`,
+		alternates: postTranslations(posts, post),
 		priority: "0.7",
 		changefreq: "monthly",
 		lastmod: (post.updated ?? post.published).slice(0, 10),
@@ -56,14 +66,15 @@ export async function GET() {
 		<changefreq>${page.changefreq}</changefreq>
 		<priority>${page.priority}</priority>
 		<lastmod>${page.lastmod}</lastmod>
-		${(page.images ?? []).map((image) => `<image:image><image:loc>${escapeXml(absoluteImageUrl(image))}</image:loc></image:image>`).join("\n\t\t")}
+		${page.images.map((image) => `<image:image><image:loc>${escapeXml(absoluteImageUrl(image))}</image:loc></image:image>`).join("\n\t\t")}
+		${page.alternates.map(({ lang, path }) => `<xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(absoluteSiteUrl(path))}" />`).join("\n\t\t")}
 	</url>`,
 		)
 		.join("\n\t");
 
 	return new Response(
 		`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 	${urls}
 </urlset>`,
 		{ headers: headers },

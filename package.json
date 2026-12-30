@@ -12,6 +12,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"new:post": "node scripts/new-post.mjs",
 		"prepare:blog": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs",
 		"dev": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs --include-previews && BLOG_ASSETS_PREPARED=1 vite dev",
 		"build": "node --env-file-if-exists=.env scripts/prepare-blog-assets.mjs && BLOG_ASSETS_PREPARED=1 DEPLOY_TARGET=node vite build",
