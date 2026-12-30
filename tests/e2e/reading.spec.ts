@@ -22,11 +22,11 @@ test("search finds the text of a post and leads to its section", async ({ page }
 	await page.goto("/blog/");
 	await expect(async () => {
 		await page.getByLabel("Search posts").fill("");
-		await page.getByLabel("Search posts").fill("Zielony");
+		await page.getByLabel("Search posts").fill("select Zielony");
 		await expect(page.getByText("1 result", { exact: true })).toBeVisible({ timeout: 1_000 });
 	}).toPass();
 	const result = page.locator(".cf-search-result-card");
-	await expect(result.locator("mark")).toHaveText("Zielony");
+	await expect(result.locator("mark")).toHaveText("select Zielony");
 	await result.click();
 	await expect(page).toHaveURL(/\/blog\/bambu-lab-p2s-filament-settings\/?#pla-green$/);
 });

@@ -88,9 +88,9 @@ test("blog search and tag filtering preserve their behavior", async ({ page }) =
 	await expect(async () => {
 		await page.getByLabel("Search posts").fill("");
 		await page.getByLabel("Search posts").fill("vibecoding");
-		await expect(page.getByText("1 result", { exact: true })).toBeVisible({ timeout: 1_000 });
+		await expect(page.getByText("2 results", { exact: true })).toBeVisible({ timeout: 1_000 });
 	}).toPass();
-	const result = page.locator(".cf-search-result-card");
+	const result = page.locator(".cf-search-result-card").first();
 	await expect(result).toContainText("codex-start");
 	await expect(result.locator("mark")).toContainText("vibecoding");
 
@@ -98,8 +98,8 @@ test("blog search and tag filtering preserve their behavior", async ({ page }) =
 	const filters = page.getByRole("navigation", { name: "Filter posts by tag" });
 	await filters.getByRole("link", { name: "3D printing" }).click();
 	await expect(page).toHaveURL(/\/blog\/tags\/3d-printing\/$/);
-	await expect(page.getByText("Showing 1 of 1 posts", { exact: true })).toBeVisible();
-	await expect(page.locator(".cf-post-card")).toContainText("Bambu Lab P2S");
+	await expect(page.getByText("Showing 2 of 2 posts", { exact: true })).toBeVisible();
+	await expect(page.locator(".cf-post-card").first()).toContainText("Bambu Lab P2S");
 });
 
 test("asciinema recordings hydrate into the design-system player", async ({ page }) => {

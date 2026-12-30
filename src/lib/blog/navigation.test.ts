@@ -64,6 +64,18 @@ describe("connected posts", () => {
 		expect(adjacentPosts(posts, post("draft"))).toEqual({});
 	});
 
+	it("prefers versions in the language of the post", () => {
+		const versions = [
+			post("a", { translationKey: "a", tags: ["x"] }),
+			post("a-ru", { translationKey: "a", lang: "ru", tags: ["x"] }),
+			post("b", { translationKey: "b", tags: ["x"] }),
+			post("b-ru", { translationKey: "b", lang: "ru", tags: ["x"] }),
+		];
+		expect(adjacentPosts(versions, versions[2]).newer?.slug).toBe("a");
+		expect(adjacentPosts(versions, versions[3]).newer?.slug).toBe("a-ru");
+		expect(slugs(relatedPosts(versions, versions[3]))).toEqual(["a-ru"]);
+	});
+
 	it("orders the parts of a series in one language", () => {
 		const parts = [
 			post("two", { series: "Lab", seriesOrder: 2 }),

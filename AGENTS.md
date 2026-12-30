@@ -108,7 +108,7 @@ Markdown images must have meaningful alt text. The build rejects `![](...)`. For
 
 ### Stickers
 
-Stickers come from the generated Svelte components of `@cofob2/design-system-stickers`. Add a missing sticker to that package; do not commit a local copy. Import them from the module of their pack, for example `import { PhSilver084 } from "@cofob2/design-system-stickers/svelte/ph-silver"`, and pass the component to `Sticker` as `sticker`. The images load from `https://sticks.cfb.wtf` in articles and feeds; the build does not copy them. Feed output of `Sticker` uses a plain attribution link, because the design-system `Link` adds text that only its CSS hides.
+Stickers come from the generated Svelte components of `@cofob2/design-system-stickers`. Add a missing sticker to that package; do not commit a local copy. Import them from the module of their pack, for example `import { RedFoxVicksy042 } from "@cofob2/design-system-stickers/svelte/red-fox-vicksy"`, and pass the component to `Sticker` as `sticker`. The images load from `https://sticks.cfb.wtf` in articles and feeds; the build does not copy them. Feed output of `Sticker` uses a plain attribution link, because the design-system `Link` adds text that only its CSS hides.
 
 Every sticker use must include:
 
@@ -121,10 +121,10 @@ Example:
 
 ```svelte
 <Sticker
-	sticker={PhSilver084}
-	alt="Fox looking pleased"
-	sourceName="PhSilver"
-	sourceUrl="https://t.me/addstickers/PhSilver"
+	sticker={RedFoxVicksy042}
+	alt="Fox in sunglasses, pleased with itself"
+	sourceName="Red Fox Vicksy"
+	sourceUrl="https://t.me/addstickers/RedFoxVicksy"
 />
 ```
 

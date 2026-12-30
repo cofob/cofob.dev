@@ -58,7 +58,7 @@ try {
 	assert.equal(post.status, 200);
 	const postText = await post.text();
 	assert.match(postText, /Codex в отдельном контейнере/);
-	assert.ok(postText.includes("https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp"));
+	assert.ok(postText.includes("https://sticks.cfb.wtf/red-fox-vicksy/059.e2a84fc99206.webp"));
 	const recording = await fetch(`${origin}/blog/codex-start/codex-start-demo.0607f3aebac2.cast`);
 	assert.equal(recording.status, 200);
 	assert.equal((await recording.arrayBuffer()).byteLength, 269_629);
@@ -89,18 +89,18 @@ try {
 	assert.match(tagPageText, /<link rel="canonical" href="https:\/\/cofob\.dev\/blog\/tags\/project\/"/);
 	assert.equal((await fetch(`${origin}/blog/tags/missing/`)).status, 404);
 	assert.equal((await fetch(`${origin}/blog/archive/`)).status, 200);
-	for (const [feedPath, type] of [
-		["/blog/tags/project/rss.xml", "application/rss+xml"],
-		["/blog/tags/project/atom.xml", "application/atom+xml"],
-		["/blog/feeds/ru/rss.xml", "application/rss+xml"],
-		["/blog/feeds/ru/atom.xml", "application/atom+xml"],
+	for (const [feedPath, type, absent] of [
+		["/blog/tags/project/rss.xml", "application/rss+xml", /filament-settings/],
+		["/blog/tags/project/atom.xml", "application/atom+xml", /filament-settings/],
+		["/blog/feeds/ru/rss.xml", "application/rss+xml", /codex-start-en/],
+		["/blog/feeds/ru/atom.xml", "application/atom+xml", /codex-start-en/],
 	]) {
 		const feed = await fetch(`${origin}${feedPath}`);
 		assert.equal(feed.status, 200);
 		assert.ok(feed.headers.get("content-type")?.startsWith(type));
 		const feedText = await feed.text();
 		assert.match(feedText, /codex-start/);
-		assert.doesNotMatch(feedText, /bambu-lab/);
+		assert.doesNotMatch(feedText, absent);
 	}
 	assert.equal((await fetch(`${origin}/blog/feeds/de/rss.xml`)).status, 404);
 
@@ -121,6 +121,9 @@ try {
 	const tdm = await fetch(`${origin}/.well-known/tdmrep.json`);
 	assert.equal(tdm.status, 200);
 	assert.deepEqual(await tdm.json(), [{ location: "/", "tdm-reservation": 1 }]);
+
+	const translation = await (await fetch(`${origin}/blog/codex-start-en/`)).text();
+	assert.match(translation, /hreflang="ru" href="https:\/\/cofob\.dev\/blog\/codex-start\/"/);
 
 	const draft = await fetch(`${origin}/blog/example-post/`);
 	assert.equal(draft.status, 404);

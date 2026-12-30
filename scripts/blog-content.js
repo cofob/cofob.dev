@@ -266,5 +266,7 @@ export function readSourcePosts(root, buildTime, includePreviews) {
 
 	return posts
 		.filter((post) => includePreviews || post.isPublic)
-		.sort((left, right) => Date.parse(right.published) - Date.parse(left.published));
+		.sort(
+			(left, right) => Date.parse(right.published) - Date.parse(left.published) || (left.slug < right.slug ? -1 : 1),
+		);
 }

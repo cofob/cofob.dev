@@ -30,8 +30,8 @@ describe("portable feed content", () => {
 		expect(output).not.toContain("MesloLGS");
 		expect(output).toContain("/blog/play_asciinema/?url=%2Fblog%2Fcodex-start%2F");
 		expect(output).not.toContain("chat-avatar");
-		expect(output).toContain("https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp");
-		expect(output).toContain("https://t.me/addstickers/PhSilver");
+		expect(output).toContain("https://sticks.cfb.wtf/red-fox-vicksy/059.e2a84fc99206.webp");
+		expect(output).toContain("https://t.me/addstickers/RedFoxVicksy");
 		expect(output).not.toContain("opens in a new tab");
 		expect(output).not.toContain('class="recording');
 		expect(output).not.toContain("Загрузка плеера");

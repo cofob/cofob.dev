@@ -10,6 +10,20 @@ function isTranslation(post: PostSummary, other: PostSummary): boolean {
 	return Boolean(post.translationKey) && post.translationKey === other.translationKey;
 }
 
+/** One version of each post: the one in the language of `post` if it exists, otherwise all other languages. */
+function readableVersions(posts: PostSummary[], post: PostSummary): PostSummary[] {
+	const language = languageOf(post);
+	const translated = new Set(
+		posts.filter((candidate) => languageOf(candidate) === language).map(({ translationKey }) => translationKey),
+	);
+	return posts.filter(
+		(candidate) =>
+			candidate.slug === post.slug ||
+			(!isTranslation(post, candidate) &&
+				(languageOf(candidate) === language || !candidate.translationKey || !translated.has(candidate.translationKey))),
+	);
+}
+
 /** Posts that share tags. A rare tag counts more than a common one, and posts in the same language come first. */
 export function relatedPosts(posts: PostSummary[], post: PostSummary, limit = 3): PostSummary[] {
 	const normalize = (tag: string) => tag.toLocaleLowerCase();
@@ -19,8 +33,8 @@ export function relatedPosts(posts: PostSummary[], post: PostSummary, limit = 3)
 	}
 	const tags = new Set(post.tags.map(normalize));
 
-	return posts
-		.filter((candidate) => candidate.slug !== post.slug && !isTranslation(post, candidate))
+	return readableVersions(posts, post)
+		.filter((candidate) => candidate.slug !== post.slug)
 		.map((candidate) => {
 			const shared = candidate.tags.map(normalize).filter((tag) => tags.has(tag));
 			const weight = shared.reduce((sum, tag) => sum + 1 / (usage.get(tag) ?? 1), 0);
@@ -37,7 +51,7 @@ export function relatedPosts(posts: PostSummary[], post: PostSummary, limit = 3)
 
 /** The posts before and after a post by date. `posts` are in the order of the blog, from new to old. */
 export function adjacentPosts(posts: PostSummary[], post: PostSummary): { older?: PostSummary; newer?: PostSummary } {
-	const others = posts.filter((candidate) => !isTranslation(post, candidate) || candidate.slug === post.slug);
+	const others = readableVersions(posts, post);
 	const index = others.findIndex((candidate) => candidate.slug === post.slug);
 	if (index === -1) return {};
 	return { older: others[index + 1], newer: others[index - 1] };
