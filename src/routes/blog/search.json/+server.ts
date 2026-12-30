@@ -1,10 +1,11 @@
 import { getPublicPosts } from "#lib/blog/catalog.ts";
-import type { SearchPost } from "#lib/blog/types.ts";
+import { getPostText } from "#lib/server/post-text.ts";
+import type { SearchDocument } from "#lib/blog/types.ts";
 
 export const prerender = true;
 
 export function GET() {
-	const posts: SearchPost[] = getPublicPosts().map(
+	const posts: SearchDocument[] = getPublicPosts().map(
 		({ slug, title, description, published, updated, lang, tags, readingMinutes }) => ({
 			slug,
 			title,
@@ -14,6 +15,7 @@ export function GET() {
 			lang,
 			tags,
 			readingMinutes,
+			sections: getPostText(slug).sections,
 		}),
 	);
 

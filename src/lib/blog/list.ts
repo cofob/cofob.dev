@@ -1,3 +1,4 @@
+import { tagSlug } from "./tag-slug";
 import type { PostSummary } from "./types";
 
 export const BLOG_PAGE_SIZE = 10;
@@ -27,4 +28,19 @@ export function paginatePosts(posts: PostSummary[], requestedPage: number, pageS
 	const page = Math.min(Math.max(1, requestedPage), pageCount);
 	const offset = (page - 1) * pageSize;
 	return { posts: posts.slice(offset, offset + pageSize), page, pageCount, total: posts.length };
+}
+
+/** Display name of the tag with this address. */
+export function findTag(posts: PostSummary[], slug: string): string | undefined {
+	return collectTags(posts).find((tag) => tagSlug(tag) === slug);
+}
+
+/** Years of publication from new to old. The posts keep their order. */
+export function groupByYear(posts: PostSummary[]): Array<{ year: string; posts: PostSummary[] }> {
+	const years = new Map<string, PostSummary[]>();
+	for (const post of posts) {
+		const year = post.published.slice(0, 4);
+		years.set(year, [...(years.get(year) ?? []), post]);
+	}
+	return [...years].map(([year, group]) => ({ year, posts: group }));
 }

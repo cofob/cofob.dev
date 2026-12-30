@@ -97,7 +97,7 @@ test("blog search and tag filtering preserve their behavior", async ({ page }) =
 	await page.getByLabel("Search posts").fill("");
 	const filters = page.getByRole("navigation", { name: "Filter posts by tag" });
 	await filters.getByRole("link", { name: "3D printing" }).click();
-	await expect(page).toHaveURL(/tag=3D(?:%20|\+)printing/);
+	await expect(page).toHaveURL(/\/blog\/tags\/3d-printing\/$/);
 	await expect(page.getByText("Showing 1 of 1 posts", { exact: true })).toBeVisible();
 	await expect(page.locator(".cf-post-card")).toContainText("Bambu Lab P2S");
 });

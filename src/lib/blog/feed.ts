@@ -8,37 +8,58 @@ import type { PostSummary } from "#lib/blog/types.ts";
 import { escapeXml } from "#lib/blog/xml.ts";
 import { copyrightNotice, siteLicenseUrl } from "#lib/license.ts";
 
-export async function renderRssFeed(): Promise<string> {
-	const posts = getPublicPosts();
+export interface FeedOptions {
+	posts?: PostSummary[];
+	title?: string;
+	lang?: string;
+	/** Page with the same posts. */
+	pagePath?: string;
+	feedPath?: string;
+}
+
+export async function renderRssFeed({
+	posts = getPublicPosts(),
+	title = "cofob.dev blog",
+	lang = "en",
+	pagePath = "/blog/",
+	feedPath = "/rss.xml",
+}: FeedOptions = {}): Promise<string> {
 	const items = (await Promise.all(posts.map(renderRssItem))).join("\n");
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
 	<channel>
-		<title>cofob.dev blog</title>
-		<link>${escapeXml(absoluteSiteUrl("/blog/"))}</link>
+		<title>${escapeXml(title)}</title>
+		<link>${escapeXml(absoluteSiteUrl(pagePath))}</link>
 		<description>Writing and notes from cofob.</description>
 		<copyright>${escapeXml(copyrightNotice)}</copyright>
 		<dc:rights>${escapeXml(copyrightNotice)} ${escapeXml(siteLicenseUrl)}</dc:rights>
-		<language>en</language>
+		<language>${escapeXml(lang)}</language>
 		<lastBuildDate>${new Date(latestUpdate(posts)).toUTCString()}</lastBuildDate>
-		<atom:link href="${escapeXml(absoluteSiteUrl("/rss.xml"))}" rel="self" type="application/rss+xml" />
+		<atom:link href="${escapeXml(absoluteSiteUrl(feedPath))}" rel="self" type="application/rss+xml" />
 		${items}
 	</channel>
 </rss>`;
 }
 
-export async function renderAtomFeed(): Promise<string> {
-	const posts = getPublicPosts();
+export async function renderAtomFeed({
+	posts = getPublicPosts(),
+	title = "cofob.dev blog",
+	lang,
+	pagePath = "/blog/",
+	feedPath = "/atom.xml",
+}: FeedOptions = {}): Promise<string> {
+	// Each feed needs its own ID. The main feed keeps the one it always had.
+	const id = feedPath === "/atom.xml" ? "/blog/" : feedPath;
 	const entries = (await Promise.all(posts.map(renderAtomEntry))).join("\n");
 
 	return `<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-	<title>cofob.dev blog</title>
+<feed xmlns="http://www.w3.org/2005/Atom"${lang ? ` xml:lang="${escapeXml(lang)}"` : ""}>
+	<title>${escapeXml(title)}</title>
 	<subtitle>Writing and notes from cofob.</subtitle>
-	<id>${escapeXml(absoluteSiteUrl("/blog/"))}</id>
-	<link href="${escapeXml(absoluteSiteUrl("/blog/"))}" />
-	<link href="${escapeXml(absoluteSiteUrl("/atom.xml"))}" rel="self" type="application/atom+xml" />
+	<id>${escapeXml(absoluteSiteUrl(id))}</id>
+	<link href="${escapeXml(absoluteSiteUrl(pagePath))}" />
+	<link href="${escapeXml(absoluteSiteUrl(feedPath))}" rel="self" type="application/atom+xml" />
 	<link href="${escapeXml(siteLicenseUrl)}" rel="license" />
 	<rights>${escapeXml(copyrightNotice)}</rights>
 	<updated>${new Date(latestUpdate(posts)).toISOString()}</updated>

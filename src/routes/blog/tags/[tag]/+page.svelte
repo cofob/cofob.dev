@@ -1,0 +1,54 @@
+<script lang="ts">
+	import { resolve } from "$app/paths";
+	import { tagHref } from "#lib/blog/links.ts";
+	import { Container, Heading, Inline, Link, Meta, Section, Stack } from "#lib/components/index.ts";
+	import PostBrowser from "#lib/components/blog/PostBrowser.svelte";
+	import type { PageData } from "./$types";
+
+	let { data }: { data: PageData } = $props();
+	let path = $derived(tagHref(data.tag));
+</script>
+
+<!-- eslint-disable svelte/no-navigation-without-resolve -- tagHref uses the resolved route -->
+<Meta
+	title={data.page > 1 ? `${data.tag}, page ${data.page}` : data.tag}
+	description={`Posts about ${data.tag} in the cofob.dev blog.`}
+	url={tagHref(data.tag, data.page)}
+/>
+<svelte:head>
+	<link rel="alternate" type="application/rss+xml" title={`cofob.dev blog: ${data.tag} RSS`} href={`${path}rss.xml`} />
+	<link
+		rel="alternate"
+		type="application/atom+xml"
+		title={`cofob.dev blog: ${data.tag} Atom`}
+		href={`${path}atom.xml`}
+	/>
+</svelte:head>
+
+<Container>
+	<Section>
+		<Stack gap="xl">
+			<header>
+				<Stack gap="sm">
+					<Link href={resolve("/blog/tags")} underline="hover">← All tags</Link>
+					<Heading level={1} size="2xl">{data.tag}</Heading>
+					<nav aria-label="Tag feeds">
+						<Inline gap="sm">
+							<Link href={`${path}rss.xml`}>RSS</Link>
+							<Link href={`${path}atom.xml`}>Atom</Link>
+						</Inline>
+					</nav>
+				</Stack>
+			</header>
+
+			<PostBrowser
+				posts={data.posts}
+				tags={data.tags}
+				selectedTag={data.tag}
+				page={data.page}
+				pageCount={data.pageCount}
+				total={data.total}
+			/>
+		</Stack>
+	</Section>
+</Container>

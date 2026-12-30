@@ -17,3 +17,16 @@ test("code blocks copy the complete source", async ({ page, context }) => {
 	await expect(page.getByText("Copied", { exact: true })).toBeVisible();
 	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("const supportsMdsvex = true;");
 });
+
+test("search finds the text of a post and leads to its section", async ({ page }) => {
+	await page.goto("/blog/");
+	await expect(async () => {
+		await page.getByLabel("Search posts").fill("");
+		await page.getByLabel("Search posts").fill("Zielony");
+		await expect(page.getByText("1 result", { exact: true })).toBeVisible({ timeout: 1_000 });
+	}).toPass();
+	const result = page.locator(".cf-search-result-card");
+	await expect(result.locator("mark")).toHaveText("Zielony");
+	await result.click();
+	await expect(page).toHaveURL(/\/blog\/bambu-lab-p2s-filament-settings\/?#pla-green$/);
+});

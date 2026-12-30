@@ -79,9 +79,30 @@ try {
 	assert.match(searchIndex.headers.get("content-type") ?? "", /^application\/json/);
 	assert.ok((await searchIndex.json()).some((entry) => entry.slug === "codex-start" && entry.tags.includes("project")));
 
-	const taggedBlog = await fetch(`${origin}/blog/?tag=PROJECT`);
-	assert.equal(taggedBlog.status, 200);
-	assert.match(await taggedBlog.text(), /codex-start/);
+	const taggedBlog = await fetch(`${origin}/blog/?tag=PROJECT`, { redirect: "manual" });
+	assert.equal(taggedBlog.status, 301);
+	assert.equal(taggedBlog.headers.get("location"), "/blog/tags/project/");
+	const tagPage = await fetch(`${origin}/blog/tags/project/`);
+	assert.equal(tagPage.status, 200);
+	const tagPageText = await tagPage.text();
+	assert.match(tagPageText, /codex-start/);
+	assert.match(tagPageText, /<link rel="canonical" href="https:\/\/cofob\.dev\/blog\/tags\/project\/"/);
+	assert.equal((await fetch(`${origin}/blog/tags/missing/`)).status, 404);
+	assert.equal((await fetch(`${origin}/blog/archive/`)).status, 200);
+	for (const [feedPath, type] of [
+		["/blog/tags/project/rss.xml", "application/rss+xml"],
+		["/blog/tags/project/atom.xml", "application/atom+xml"],
+		["/blog/feeds/ru/rss.xml", "application/rss+xml"],
+		["/blog/feeds/ru/atom.xml", "application/atom+xml"],
+	]) {
+		const feed = await fetch(`${origin}${feedPath}`);
+		assert.equal(feed.status, 200);
+		assert.ok(feed.headers.get("content-type")?.startsWith(type));
+		const feedText = await feed.text();
+		assert.match(feedText, /codex-start/);
+		assert.doesNotMatch(feedText, /bambu-lab/);
+	}
+	assert.equal((await fetch(`${origin}/blog/feeds/de/rss.xml`)).status, 404);
 
 	const license = await fetch(`${origin}/license/`);
 	assert.equal(license.status, 200);

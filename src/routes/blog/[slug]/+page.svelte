@@ -2,16 +2,19 @@
 	import { resolve } from "$app/paths";
 	import { siteSocialImage } from "#lib/blog/catalog.ts";
 	import { createCopyController } from "@cofob2/design-system-css";
+	import { tagHref } from "#lib/blog/links.ts";
 	import { blogMessages } from "#lib/blog/messages.ts";
 	import { setBlogLanguage } from "#lib/blog/render-mode.ts";
 	import { formatPostDate } from "#lib/blog/format.ts";
 	import {
 		Alert,
+		Card,
 		Container,
 		Heading,
 		Inline,
 		Link,
 		Meta,
+		PageLinks,
 		Prose,
 		ResponsiveImage,
 		Section,
@@ -20,6 +23,7 @@
 		Tag,
 		Text,
 	} from "#lib/components/index.ts";
+	import PostCard from "#lib/components/blog/PostCard.svelte";
 	import Comments from "#lib/components/blog/Comments.svelte";
 	import { postStructuredData } from "#lib/seo/structured-data.ts";
 	import type { PageData } from "./$types";
@@ -28,6 +32,8 @@
 	const coverSizes = "(min-width: 800px) 1024px, calc(100vw - 2rem)";
 	let Post = $derived(data.Post);
 	let messages = $derived(blogMessages(data.post.lang));
+	const pageLink = (post: { slug: string; title: string } | undefined, label: string) =>
+		post && { href: resolve("/blog/[slug]", { slug: post.slug }), title: post.title, label };
 	setBlogLanguage(() => data.post.lang);
 
 	function copyButtons(node: HTMLElement) {
@@ -36,7 +42,7 @@
 	}
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- tag links append a query to the resolved blog route -->
+<!-- eslint-disable svelte/no-navigation-without-resolve -- tagHref uses the resolved route -->
 <Meta
 	title={data.post.title}
 	description={data.post.description}
@@ -83,11 +89,7 @@
 							<nav aria-label={messages.postTags}>
 								<Inline gap="sm">
 									{#each data.post.tags as tag (tag)}
-										<a
-											class="cf-link"
-											data-underline="none"
-											href={`${resolve("/blog")}?tag=${encodeURIComponent(tag)}`}
-										>
+										<a class="cf-link" data-underline="none" href={tagHref(tag)}>
 											<Tag>{tag}</Tag>
 										</a>
 									{/each}
@@ -106,6 +108,30 @@
 					/>
 				{/if}
 
+				{#if data.series.length > 1 && data.post.series}
+					<Card variant="outlined" padding="lg">
+						<nav aria-labelledby="series-heading">
+							<Stack gap="sm">
+								<Text id="series-heading"><strong>{messages.series(data.post.series)}</strong></Text>
+								<Prose size="full">
+									<ol>
+										{#each data.series as part (part.slug)}
+											<li>
+												<a
+													href={resolve("/blog/[slug]", { slug: part.slug })}
+													aria-current={part.slug === data.post.slug ? "page" : undefined}
+												>
+													{part.title}
+												</a>
+											</li>
+										{/each}
+									</ol>
+								</Prose>
+							</Stack>
+						</nav>
+					</Card>
+				{/if}
+
 				{#if data.contents.length > 0}
 					<TableOfContents items={data.contents} label={messages.tableOfContents} />
 				{/if}
@@ -113,6 +139,23 @@
 				<Prose size="default" {@attach copyButtons}>
 					<Post />
 				</Prose>
+
+				<PageLinks
+					previous={pageLink(data.older, messages.olderPost)}
+					next={pageLink(data.newer, messages.newerPost)}
+					label={messages.adjacentPosts}
+				/>
+
+				{#if data.related.length > 0}
+					<section aria-labelledby="related-heading">
+						<Stack gap="md">
+							<Heading level={2} size="xl" id="related-heading">{messages.relatedPosts}</Heading>
+							{#each data.related as post (post.slug)}
+								<PostCard {post} headingLevel={3} />
+							{/each}
+						</Stack>
+					</section>
+				{/if}
 
 				{#if data.post.comments}
 					<Comments source={data.post.comments} lang={data.post.lang} mode={data.commentMode} initial={data.comments} />

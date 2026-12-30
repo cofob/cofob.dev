@@ -58,4 +58,5 @@ export type SearchPost = Pick<
 	PostSummary,
 	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags" | "readingMinutes"
 >;
+export type SearchDocument = SearchPost & Pick<PostText, "sections">;
 export type PostComponent = Component;

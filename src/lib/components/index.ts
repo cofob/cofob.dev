@@ -15,6 +15,7 @@ export {
 	Link,
 	MediaGrid,
 	Navbar,
+	PageLinks,
 	Pagination,
 	Prose,
 	ResponsiveImage,

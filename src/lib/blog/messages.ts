@@ -13,6 +13,11 @@ export interface BlogMessages {
 	recordingFailed: string;
 	openRecording: string;
 	openRecordingFile: string;
+	olderPost: string;
+	newerPost: string;
+	adjacentPosts: string;
+	relatedPosts: string;
+	series: (name: string) => string;
 	readingTime: (minutes: number) => string;
 }
 
@@ -30,6 +35,11 @@ const en: BlogMessages = {
 	recordingFailed: "The player did not load",
 	openRecording: "Open the recording in the player",
 	openRecordingFile: "Open the recording file",
+	olderPost: "Older post",
+	newerPost: "Newer post",
+	adjacentPosts: "Older and newer posts",
+	relatedPosts: "Related posts",
+	series: (name) => `Series: ${name}`,
 	readingTime: (minutes) => `${minutes} min read`,
 };
 
@@ -47,6 +57,11 @@ const ru: BlogMessages = {
 	recordingFailed: "Плеер не загрузился",
 	openRecording: "Открыть запись в плеере",
 	openRecordingFile: "Открыть запись напрямую",
+	olderPost: "Предыдущий пост",
+	newerPost: "Следующий пост",
+	adjacentPosts: "Соседние посты",
+	relatedPosts: "Похожие посты",
+	series: (name) => `Серия: ${name}`,
 	readingTime: (minutes) => `${minutes} мин чтения`,
 };
 

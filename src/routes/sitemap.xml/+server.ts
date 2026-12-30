@@ -1,4 +1,6 @@
 import { buildTime, getPublicPosts, siteSocialImage } from "#lib/blog/catalog.ts";
+import { tagHref } from "#lib/blog/links.ts";
+import { collectTags, filterPostsByTag } from "#lib/blog/list.ts";
 import { absoluteSiteUrl } from "#lib/blog/url.ts";
 import { escapeXml } from "#lib/blog/xml.ts";
 
@@ -31,6 +33,15 @@ export async function GET() {
 		},
 		{ path: "/blog/", priority: "0.8", changefreq: "weekly", lastmod: latestPostChange.slice(0, 10) },
 	];
+	const changed = (post: { published: string; updated?: string }) => (post.updated ?? post.published).slice(0, 10);
+	const listPages = [
+		{ path: "/blog/archive/", lastmod: latestPostChange.slice(0, 10) },
+		{ path: "/blog/tags/", lastmod: latestPostChange.slice(0, 10) },
+		...collectTags(posts).map((tag) => ({
+			path: tagHref(tag),
+			lastmod: filterPostsByTag(posts, tag).map(changed).sort().at(-1) ?? latestPostChange.slice(0, 10),
+		})),
+	].map((page) => ({ ...page, priority: "0.4", changefreq: "weekly", images: [] }));
 	const postPages = posts.map((post) => ({
 		path: `/blog/${post.slug}/`,
 		priority: "0.7",
@@ -38,7 +49,7 @@ export async function GET() {
 		lastmod: (post.updated ?? post.published).slice(0, 10),
 		images: [...new Set([post.cover?.src, post.socialImage?.src].filter((value): value is string => Boolean(value)))],
 	}));
-	const urls = [...staticPages, ...postPages]
+	const urls = [...staticPages, ...postPages, ...listPages]
 		.map(
 			(page) => `<url>
 		<loc>${escapeXml(absoluteSiteUrl(page.path))}</loc>
