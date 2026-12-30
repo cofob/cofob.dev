@@ -2,6 +2,8 @@ import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 import PostCard from "#lib/components/blog/PostCard.svelte";
 import LatestPostLink from "#lib/components/blog/LatestPostLink.svelte";
+import Sticker from "#lib/components/blog/Sticker.svelte";
+import { RedFoxVicksy042 } from "@cofob2/design-system-stickers/svelte/red-fox-vicksy";
 import CommentThread from "#lib/components/blog/CommentThread.svelte";
 import { SearchResultCard } from "@cofob2/design-system-svelte";
 import { createBlogContext, createPortableBlogContext } from "./render-mode";
@@ -175,16 +177,22 @@ describe("MDsveX post rendering", () => {
 		expect(output).not.toContain("Загрузка плеера");
 		expect(output).toContain('aria-label="Предупреждение"');
 		expect(output).toContain("Это вайбкод");
-		expect(output).toContain("https://t.me/addstickers/RedFoxVicksy");
-		expect(output).toContain('alt="Лис в клоунском парике и с красным носом"');
+		expect(output).toContain("https://t.me/addstickers/the_gates_of_orgrimmar");
+		expect(output).toContain('alt="Персонаж просит завалить ебало"');
 		expect(output).toContain("Источник:");
 		expect(output).toContain('class="cf-alert" data-tone="info"');
 		expect(output).toContain('aria-label="Примечание"');
 		expect(output).toContain('class="cf-sticker"');
-		expect(output).toContain('src="https://sticks.cfb.wtf/red-fox-vicksy/059.e2a84fc99206.webp"');
-		expect(output).toContain('alt="Лис неловко отводит взгляд"');
-		expect(output).toContain('alt="Довольный собой лис в тёмных очках"');
-		expect(output).toContain("https://t.me/addstickers/RedFoxVicksy");
+		expect(output).toContain('src="https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp"');
+		expect(output).toContain('alt="Персонаж заявляет, что он не долбоёб"');
+		expect(output).toContain('alt="Лис доволен собой"');
+		expect(output).toContain("https://t.me/addstickers/PhSilver");
+	});
+
+	it("gives a shadow only to opaque stickers", () => {
+		const props = { sticker: RedFoxVicksy042, alt: "Fox", sourceName: "Pack", sourceUrl: "https://example.com/" };
+		expect(render(Sticker, { props }).body).toContain("--cf-shadow-sm: none");
+		expect(render(Sticker, { props: { ...props, opaque: true } }).body).not.toContain("--cf-shadow-sm");
 	});
 
 	it("keeps block components out of paragraphs so browsers do not repair the HTML", () => {
@@ -211,7 +219,7 @@ describe("MDsveX post rendering", () => {
 		expect(output).not.toContain('class="cf-terminal-code-block"');
 		expect(output).not.toContain("Copy command");
 		expect(output).not.toContain("opens in a new tab");
-		expect(output).toContain('src="https://sticks.cfb.wtf/red-fox-vicksy/059.e2a84fc99206.webp"');
+		expect(output).toContain('src="https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp"');
 		expect(output).not.toContain("MesloLGS");
 		expect(output).toContain('<figure aria-label="Установка codex-start"><figcaption>');
 		expect(output).not.toContain('<figure aria-label="Демонстрация codex-start в терминале">');
@@ -220,7 +228,7 @@ describe("MDsveX post rendering", () => {
 		expect(output).toContain(
 			'href="/blog/play_asciinema/?url=%2Fblog%2Fcodex-start%2Fcodex-start-demo.0607f3aebac2.cast"',
 		);
-		expect(output).toContain('alt="Лис в клоунском парике и с красным носом"');
-		expect(output).toContain("https://t.me/addstickers/RedFoxVicksy");
+		expect(output).toContain('alt="Персонаж просит завалить ебало"');
+		expect(output).toContain("https://t.me/addstickers/the_gates_of_orgrimmar");
 	});
 });

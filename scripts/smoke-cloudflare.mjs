@@ -58,7 +58,7 @@ try {
 	assert.equal(post.status, 200);
 	const postText = await post.text();
 	assert.match(postText, /Codex в отдельном контейнере/);
-	assert.ok(postText.includes("https://sticks.cfb.wtf/red-fox-vicksy/059.e2a84fc99206.webp"));
+	assert.ok(postText.includes("https://sticks.cfb.wtf/the-gates-of-orgrimmar/005.3de660f58515.webp"));
 	const recording = await fetch(`${origin}/blog/codex-start/codex-start-demo.0607f3aebac2.cast`);
 	assert.equal(recording.status, 200);
 	assert.equal((await recording.arrayBuffer()).byteLength, 269_629);

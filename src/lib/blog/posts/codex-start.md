@@ -15,7 +15,11 @@ draft: false
 	import Sticker from "#lib/components/blog/Sticker.svelte";
 	import TerminalCodeBlock from "#lib/components/blog/TerminalCodeBlock.svelte";
 	import WarningBlock from "#lib/components/blog/WarningBlock.svelte";
-	import { RedFoxVicksy028, RedFoxVicksy042, RedFoxVicksy059 } from "@cofob2/design-system-stickers/svelte/red-fox-vicksy";
+	import { PhSilver084 } from "@cofob2/design-system-stickers/svelte/ph-silver";
+	import {
+		TheGatesOfOrgrimmar005,
+		TheGatesOfOrgrimmar046,
+	} from "@cofob2/design-system-stickers/svelte/the-gates-of-orgrimmar";
 
 	const piStartMessages = [
 		{
@@ -51,11 +55,12 @@ draft: false
 	Это вайбкод. Я писал его исключительно для себя и своих задач и не гарантирую, что у вас он вообще будет работать.
 
     <Sticker
-    	sticker={RedFoxVicksy059}
-    	alt="Лис в клоунском парике и с красным носом"
-    	sourceName="стикерпак Red Fox Vicksy"
-    	sourceUrl="https://t.me/addstickers/RedFoxVicksy"
+    	sticker={TheGatesOfOrgrimmar005}
+    	alt="Персонаж просит завалить ебало"
+    	sourceName="стикерпак The Gates of Orgrimmar"
+    	sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
     	rotation={3}
+    	opaque
     />
 
 </WarningBlock>
@@ -86,11 +91,12 @@ draft: false
 	Справедливости ради я попробовал настроить sandboxing средствами самого Codex, но не смог достичь желаемого результата. Правила были либо слишком слабые, либо слишком сильные и мешали работать.
 
     <Sticker
-    	sticker={RedFoxVicksy028}
-    	alt="Лис неловко отводит взгляд"
-    	sourceName="стикерпак Red Fox Vicksy"
-    	sourceUrl="https://t.me/addstickers/RedFoxVicksy"
+    	sticker={TheGatesOfOrgrimmar046}
+    	alt="Персонаж заявляет, что он не долбоёб"
+    	sourceName="стикерпак The Gates of Orgrimmar"
+    	sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
     	rotation={-3}
+    	opaque
     />
 
 </NoticeBlock>
@@ -122,9 +128,10 @@ draft: false
 Сама модель решила взять на себя много ответственности и придумала очень широкий функционал. Также решила сделать хороший (но бесполезный) тулинг вокруг, включая Sigstore для сборок, vulnerability scanning, SBOM/SPDX и так далее. У меня ушло, конечно, много времени потом на то, чтобы это всё запустить, но изначально база придумана неплохая.
 
 <Sticker
-	sticker={RedFoxVicksy042}
-	alt="Довольный собой лис в тёмных очках"
-	sourceName="стикерпак Red Fox Vicksy"
-	sourceUrl="https://t.me/addstickers/RedFoxVicksy"
+	sticker={PhSilver084}
+	alt="Лис доволен собой"
+	sourceName="стикерпак PhSilver"
+	sourceUrl="https://t.me/addstickers/PhSilver"
 	rotation={3}
+	opaque
 />

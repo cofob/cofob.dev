@@ -49,3 +49,13 @@ test("search finds the text of a post and leads to its section", async ({ page }
 	await result.click();
 	await expect(page).toHaveURL(/\/blog\/bambu-lab-p2s-filament-settings\/?#pla-green$/);
 });
+
+test("only opaque stickers have a shadow", async ({ page }) => {
+	await page.goto("/blog/codex-start/");
+	await expect(page.locator(".cf-sticker").first()).not.toHaveCSS("box-shadow", "none");
+
+	await page.goto("/blog/codex-start-en/");
+	const stickers = page.locator(".cf-sticker");
+	await expect(stickers).toHaveCount(3);
+	for (const sticker of await stickers.all()) await expect(sticker).toHaveCSS("box-shadow", "none");
+});

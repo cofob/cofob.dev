@@ -129,6 +129,8 @@ Example:
 />
 ```
 
+Add `opaque` only for an image that fills its square, such as a photo. It gives the sticker a shadow; a transparent sticker must not have one.
+
 Do not omit attribution, and do not bake attribution text into the bitmap.
 
 ## Common blog components
