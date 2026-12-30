@@ -64,6 +64,7 @@
 	"dependencies": {
 		"@cofob2/design-system-asciinema-player": "0.6.0",
 		"@cofob2/design-system-css": "0.6.0",
+		"@cofob2/design-system-markdown": "0.6.0",
 		"@cofob2/design-system-stickers": "^0.3.0",
 		"@cofob2/design-system-svelte": "0.6.0",
 		"@lucide/svelte": "1.96.0",
@@ -75,6 +76,7 @@
 		"mdsvex": "^1.2.0",
 		"satori": "0.67.1",
 		"sharp": "0.35.6",
+		"shiki": "4.8.3",
 		"zod": "^4.6.7"
 	}
 }

@@ -1,6 +1,8 @@
 import { dev } from "$app/env";
 import { error } from "@sveltejs/kit";
 import { getPost, getPublicPostEntries } from "#lib/blog/catalog.ts";
+import { tableOfContents } from "#lib/blog/headings.ts";
+import { getPostText } from "#lib/server/post-text.ts";
 import { getServerComments } from "#lib/server/fediverse-comments.ts";
 import type { EntryGenerator, PageServerLoad } from "./$types";
 
@@ -15,5 +17,5 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 	const comments =
 		post.comments && commentMode === "automatic" ? await getServerComments(post.comments, fetch) : undefined;
 
-	return { post, commentMode, comments };
+	return { post, contents: tableOfContents(getPostText(post.slug).headings), commentMode, comments };
 };

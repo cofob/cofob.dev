@@ -5,7 +5,7 @@ import { mdsvex } from "mdsvex";
 import { defineConfig } from "vite";
 import { blogContentPlugin } from "./scripts/blog-content-plugin.js";
 import { MARKDOWN_OPTIONS } from "./scripts/blog-text.js";
-import { accessibleCodeHighlighter } from "./scripts/mdsvex-accessibility.js";
+import { createCodeHighlighter } from "./scripts/code-highlighter.js";
 
 const buildTime = new Date().toISOString();
 
@@ -26,7 +26,7 @@ export default defineConfig({
 		mdsvex({
 			extensions: [".md"],
 			components: "#lib/components/blog/markdown/index.ts",
-			highlight: accessibleCodeHighlighter,
+			highlight: await createCodeHighlighter(),
 			...MARKDOWN_OPTIONS,
 		}),
 		sveltekit({

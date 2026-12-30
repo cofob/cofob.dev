@@ -4,7 +4,8 @@ import PostCard from "#lib/components/blog/PostCard.svelte";
 import LatestPostLink from "#lib/components/blog/LatestPostLink.svelte";
 import CommentThread from "#lib/components/blog/CommentThread.svelte";
 import { SearchResultCard } from "@cofob2/design-system-svelte";
-import { createPortableBlogContext } from "./render-mode";
+import { createBlogContext, createPortableBlogContext } from "./render-mode";
+import { simplifyCodeBlocks } from "./portable-code";
 import type { PostSummary } from "./types";
 import CodexStart from "./posts/codex-start.md";
 import ExamplePost, { metadata } from "./posts/example-post.md";
@@ -15,14 +16,31 @@ describe("MDsveX post rendering", () => {
 		const output = render(ExamplePost).body;
 		expect(metadata.title).toBe("Example blog post");
 		expect(metadata.draft).toBe(true);
-		expect(output).toContain('<h2 id="a-section-heading">A section heading</h2>');
-		expect(output).toContain('<pre tabindex="0" role="region" aria-label="Scrollable code example in ts"');
+		expect(output).toContain('id="a-section-heading"');
+		expect(output).toContain('<pre class="cf-code-block__pre" role="group" aria-label="ts code" tabindex="0"');
+	});
+
+	it("links to sections in the browser and renders plain headings in feeds", () => {
+		const browser = render(CodexStart, { context: createBlogContext("ru") }).body;
+		expect(browser).toContain(`href="#${encodeURIComponent("до-этого-был-pi-start")}"`);
+		expect(browser).toContain('aria-label="Ссылка на раздел"');
+		const portable = render(CodexStart, { context: createPortableBlogContext("ru") }).body;
+		expect(portable).toContain('<h2 id="до-этого-был-pi-start">');
+		expect(portable).not.toContain("cf-markdown__heading");
+	});
+
+	it("simplifies highlighted code for feeds", () => {
+		const portable = simplifyCodeBlocks(render(ExamplePost, { context: createPortableBlogContext() }).body);
+		expect(portable).toContain('<pre><code class="language-ts">const supportsMdsvex = true;</code></pre>');
+		expect(portable).not.toContain("--shiki");
+		expect(portable).not.toContain("<button");
+		expect(portable).toContain("Place an image at");
 	});
 
 	it("renders accessible Markdown tables without exposing Svelte directives as text", () => {
 		const output = render(FilamentSettings).body;
 		expect(output).toContain(
-			'<div class="cf-table-container" tabindex="0" role="region" aria-label="Scrollable table"><table class="cf-table">',
+			'<div class="cf-table-container" tabindex="0" role="group" aria-label="Scrollable table"><table class="cf-table">',
 		);
 		expect(output).not.toContain("svelte-ignore a11y_no_noninteractive_tabindex");
 	});
@@ -133,7 +151,7 @@ describe("MDsveX post rendering", () => {
 	});
 
 	it("renders the codex-start chat excerpt as semantic server HTML", () => {
-		const output = render(CodexStart).body;
+		const output = render(CodexStart, { context: createBlogContext("ru") }).body;
 		expect(output).toContain('<ol class="cf-chat-thread"');
 		expect(output).toContain('aria-label="Мои сообщения о первой версии pi-start"');
 		expect(output).toContain('<p class="cf-chat__author"><strong>cofob</strong>');
@@ -168,14 +186,17 @@ describe("MDsveX post rendering", () => {
 	});
 
 	it("keeps block components out of paragraphs so browsers do not repair the HTML", () => {
-		for (const context of [undefined, createPortableBlogContext()]) {
+		for (const context of [createBlogContext("ru"), createPortableBlogContext("ru")]) {
 			const output = render(CodexStart, { context }).body;
 			expect(output).not.toMatch(/<p(?:\s[^>]*)?>(?:(?!<\/p>)[^])*<(?:figure|div|blockquote|table|pre)\b/);
 		}
 	});
 
 	it("renders complex post components as portable HTML when requested", () => {
-		const output = render(CodexStart, { context: createPortableBlogContext() }).body.replaceAll(/<!--[^]*?-->/g, "");
+		const output = render(CodexStart, { context: createPortableBlogContext("ru") }).body.replaceAll(
+			/<!--[^]*?-->/g,
+			"",
+		);
 		expect(output).toContain("<blockquote");
 		expect(output).toMatch(/<strong[^>]*>Warning!<\/strong>/);
 		expect(output).toMatch(/<strong[^>]*>Note:<\/strong>/);

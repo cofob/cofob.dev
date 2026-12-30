@@ -144,7 +144,11 @@ Keep browser terminal blocks and recordings in labeled `figure` elements in the 
 
 Terminal recordings use the local MesloLGS Nerd Font faces in `static/fonts/meslo/` through the player's `terminalFontFamily` option. Load the faces with `loadTerminalFont()` before mounting the player so its cell measurements use the correct font. Keep the player link available during font loading and allow playback if a font request fails. Preserve the bundled font license and source details.
 
-Markdown tables are rendered by `src/lib/components/blog/markdown/Table.svelte`. Each export of `markdown/index.ts` replaces the element of the same name in every post. Code fences are rendered by `scripts/mdsvex-accessibility.js`.
+Markdown tables are rendered by `src/lib/components/blog/markdown/Table.svelte`. Each export of `markdown/index.ts` replaces the element of the same name in every post. Headings of levels 2 to 4 get an ID and a section link; feeds get plain headings.
+
+Code fences are highlighted at build time by `scripts/code-highlighter.js` with design-system colors. An unknown language stops the build. The info string can have a title and marked lines: ` ```ts title="a.ts" {1,4-6} `. `simplifyCodeBlocks()` turns code into basic HTML for feeds.
+
+Texts around an article use the language of the post. Add them to `src/lib/blog/messages.ts` and read them with `getBlogMessages()`; do not write them in one language in a component. Posts with three or more headings of levels 2 and 3 get a table of contents.
 
 ## Adding or changing a blog component
 
@@ -159,7 +163,7 @@ Normal browser behavior and portable feed behavior are separate contracts:
 7. Add browser-regression assertions and portable-render assertions to `src/lib/blog/post-render.test.ts`.
 8. If the component appears in a published post, add complete RSS and Atom assertions to `src/lib/blog/feed.test.ts`.
 
-Feed rendering passes `createPortableBlogContext()` to Svelte’s server renderer. Do not detect feeds through user agents, environment globals, or URL checks.
+Feed rendering passes `createPortableBlogContext(lang)` to Svelte’s server renderer. Do not detect feeds through user agents, environment globals, or URL checks.
 
 ## Accessibility requirements
 

@@ -54,6 +54,6 @@ export interface PostText {
 export type PostSummary = Omit<PostMetadata, "comments">;
 export type SearchPost = Pick<
 	PostSummary,
-	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags"
+	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags" | "readingMinutes"
 >;
 export type PostComponent = Component;

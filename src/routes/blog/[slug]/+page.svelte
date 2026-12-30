@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { siteSocialImage } from "#lib/blog/catalog.ts";
+	import { createCopyController } from "@cofob2/design-system-css";
+	import { blogMessages } from "#lib/blog/messages.ts";
+	import { setBlogLanguage } from "#lib/blog/render-mode.ts";
 	import { formatPostDate } from "#lib/blog/format.ts";
 	import {
 		Alert,
@@ -13,6 +16,7 @@
 		ResponsiveImage,
 		Section,
 		Stack,
+		TableOfContents,
 		Tag,
 		Text,
 	} from "#lib/components/index.ts";
@@ -22,6 +26,13 @@
 
 	let { data }: { data: PageData } = $props();
 	let Post = $derived(data.Post);
+	let messages = $derived(blogMessages(data.post.lang));
+	setBlogLanguage(() => data.post.lang);
+
+	function copyButtons(node: HTMLElement) {
+		const controller = createCopyController(node);
+		return () => controller.destroy();
+	}
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- tag links append a query to the resolved blog route -->
@@ -49,23 +60,26 @@
 
 				<header>
 					<Stack gap="md">
-						<Link href={resolve("/blog")} underline="hover">← All posts</Link>
+						<Link href={resolve("/blog")} underline="hover">← {messages.allPosts}</Link>
 						<Heading level={1} size="2xl">{data.post.title}</Heading>
 						<Text size="lg" tone="muted">{data.post.description}</Text>
 						<Inline gap="sm" align="baseline">
 							<Text as="span" size="sm" tone="muted">
-								Published <time datetime={data.post.published}>
+								{messages.published}
+								<time datetime={data.post.published}>
 									{formatPostDate(data.post.published, data.post.lang)}
 								</time>
 							</Text>
 							{#if data.post.updated}
 								<Text as="span" size="sm" tone="muted">
-									Updated <time datetime={data.post.updated}>{formatPostDate(data.post.updated, data.post.lang)}</time>
+									{messages.updated}
+									<time datetime={data.post.updated}>{formatPostDate(data.post.updated, data.post.lang)}</time>
 								</Text>
 							{/if}
+							<Text as="span" size="sm" tone="muted">{messages.readingTime(data.post.readingMinutes)}</Text>
 						</Inline>
 						{#if data.post.tags.length > 0}
-							<nav aria-label="Post tags">
+							<nav aria-label={messages.postTags}>
 								<Inline gap="sm">
 									{#each data.post.tags as tag (tag)}
 										<a
@@ -90,7 +104,11 @@
 					/>
 				{/if}
 
-				<Prose size="default">
+				{#if data.contents.length > 0}
+					<TableOfContents items={data.contents} label={messages.tableOfContents} />
+				{/if}
+
+				<Prose size="default" {@attach copyButtons}>
 					<Post />
 				</Prose>
 

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/blog/", "/blog/example-post/", "/license/"]) {
+for (const path of ["/", "/blog/", "/blog/example-post/", "/blog/bambu-lab-p2s-filament-settings/", "/license/"]) {
 	test(`${path} has no automated accessibility violations`, async ({ page }) => {
 		await page.goto(path);
 		const results = await new AxeBuilder({ page }).analyze();

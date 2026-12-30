@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getBlogRenderMode } from "#lib/blog/render-mode.ts";
+	import { getBlogMessages, getBlogRenderMode } from "#lib/blog/render-mode.ts";
 	import { Link, Stack, Text } from "@cofob2/design-system-svelte";
 	import type { Component } from "svelte";
 
@@ -22,13 +22,14 @@
 		sourceUrl: string;
 	} = $props();
 	const renderMode = getBlogRenderMode();
+	const messages = getBlogMessages();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 {#if renderMode === "portable"}
 	<figure>
 		<StickerComponent {alt} {rotation} />
-		<figcaption>Источник: <a href={sourceUrl}>{sourceName}</a></figcaption>
+		<figcaption>{messages().source}: <a href={sourceUrl}>{sourceName}</a></figcaption>
 	</figure>
 {:else}
 	<figure>
@@ -36,7 +37,7 @@
 			<StickerComponent {alt} {rotation} />
 			<figcaption>
 				<Text as="span" size="sm" tone="muted">
-					Источник: <Link href={sourceUrl} external rel="noopener noreferrer">{sourceName}</Link>
+					{messages().source}: <Link href={sourceUrl} external rel="noopener noreferrer">{sourceName}</Link>
 				</Text>
 			</figcaption>
 		</Stack>

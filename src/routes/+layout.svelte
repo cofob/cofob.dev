@@ -1,5 +1,7 @@
 <script lang="ts">
 	import "@cofob2/design-system-css/index.css";
+	import "@cofob2/design-system-css/shiki.css";
+	import "@cofob2/design-system-markdown/styles.css";
 	import "@cofob2/design-system-asciinema-player/styles.css";
 	import { page } from "$app/state";
 	import { resolve } from "$app/paths";

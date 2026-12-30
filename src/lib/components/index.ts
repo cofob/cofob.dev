@@ -22,6 +22,7 @@ export {
 	Section,
 	SkipLink,
 	Stack,
+	TableOfContents,
 	Tag,
 	Text,
 	TextField,
