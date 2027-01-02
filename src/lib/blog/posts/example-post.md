@@ -8,6 +8,7 @@ tags: [example, svelte]
 draft: true
 # cover: cover.png
 # coverAlt: A concise description of the cover image
+# coverDark: cover-dark.png
 # socialImage: social.png
 # socialImageAlt: A concise description of the social card
 comments: https://social.example/@cofob/123456
@@ -28,3 +29,7 @@ Place an image at `static/blog/<slug>/image.webp`, then reference it with meanin
 ```md
 ![A concise description of the image](image.webp)
 ```
+
+An image can change with the theme. Put `diagram.dark.webp` next to `diagram.webp`; the Markdown stays the same:
+
+![Diagram of the blog build](diagram.webp)

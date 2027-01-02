@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { blogHref } from "#lib/blog/links.ts";
 	import "@cofob2/design-system-css/index.css";
+	import "@cofob2/design-system-css/shiki.css";
+	import "@cofob2/design-system-markdown/styles.css";
 	import "@cofob2/design-system-asciinema-player/styles.css";
 	import { page } from "$app/state";
 	import { resolve } from "$app/paths";
@@ -24,7 +27,7 @@
 	let { children }: { children: Snippet } = $props();
 	let themePreference = $state<ThemePreference>();
 	let navigationLinks = $derived<LinkItem[]>([
-		{ label: "Blog", href: resolve("/blog"), current: page.url.pathname.startsWith(resolve("/blog")) },
+		{ label: "Blog", href: blogHref(), current: page.url.pathname.startsWith(blogHref()) },
 		{ label: "PGP", href: resolve("/pgp"), current: page.url.pathname === resolve("/pgp") },
 		{ label: "SSH", href: resolve("/keys"), current: page.url.pathname === resolve("/keys") },
 	]);

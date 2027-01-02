@@ -1,0 +1,33 @@
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+
+/_app/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+/_app/immutable/*
+  ! Cache-Control
+  Cache-Control: public, immutable, max-age=31536000
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+/pgp
+  Content-Type: text/plain
+  Cache-Control: public, max-age=3600
+/keys
+  Content-Type: text/plain
+  Cache-Control: public, max-age=3600
+/keys-git
+  Content-Type: text/plain
+  Cache-Control: public, max-age=3600
+/*.asc
+  Content-Type: text/plain
+  Cache-Control: public, max-age=3600
+/9AC4AC29.rev
+  Content-Type: text/plain
+  Cache-Control: public, max-age=3600
+/healthz
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-store
+/blog/*.cast
+  Content-Type: application/octet-stream

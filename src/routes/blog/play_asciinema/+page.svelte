@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
+	import { blogHref } from "#lib/blog/links.ts";
 	import { Alert, Container, Heading, Link, Section, Stack } from "@cofob2/design-system-svelte";
 	import AsciinemaPlayer from "#lib/components/blog/AsciinemaPlayer.svelte";
-	import type { PageData } from "./$types";
+	import { browser } from "$app/env";
+	import { page } from "$app/state";
+	import { getAsciinemaPageData } from "#lib/blog/asciinema.ts";
 
-	let { data }: { data: PageData } = $props();
+	let data = $derived(browser ? getAsciinemaPageData(page.url) : undefined);
 </script>
 
 <svelte:head>
@@ -16,13 +18,14 @@
 	<Section>
 		<article>
 			<Stack gap="lg">
-				<Link href={resolve("/blog")}>← All posts</Link>
+				<Link href={blogHref()}>← All posts</Link>
 				<Heading level={1} size="2xl">Terminal recording</Heading>
-				{#if data.source}
+				{#if data?.source}
 					<AsciinemaPlayer src={data.source} label="Terminal recording" directFallback />
-				{:else}
+				{:else if data}
 					<Alert title="Recording unavailable" tone="danger">{data.error}</Alert>
 				{/if}
+				<noscript>Enable JavaScript to play this terminal recording.</noscript>
 			</Stack>
 		</article>
 	</Section>

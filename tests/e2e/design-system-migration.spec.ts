@@ -34,7 +34,12 @@ test("theme preference cycles and persists across reloads", async ({ page }) => 
 	await expect(toggle).toHaveAttribute("data-preference", "light");
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-	await toggle.click();
+	await expect(async () => {
+		if ((await toggle.getAttribute("data-preference")) === "light") {
+			await (await visibleThemeToggle(page)).click({ timeout: 1_000 });
+		}
+		await expect(toggle).toHaveAttribute("data-preference", "dark", { timeout: 1_000 });
+	}).toPass();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 	await page.reload();
 	toggle = await visibleThemeToggle(page);
@@ -90,16 +95,16 @@ test("blog search and tag filtering preserve their behavior", async ({ page }) =
 		await page.getByLabel("Search posts").fill("vibecoding");
 		await expect(page.getByText("1 result", { exact: true })).toBeVisible({ timeout: 1_000 });
 	}).toPass();
-	const result = page.locator(".cf-search-result-card");
+	const result = page.locator(".cf-search-result-card").first();
 	await expect(result).toContainText("codex-start");
 	await expect(result.locator("mark")).toContainText("vibecoding");
 
 	await page.getByLabel("Search posts").fill("");
 	const filters = page.getByRole("navigation", { name: "Filter posts by tag" });
 	await filters.getByRole("link", { name: "3D printing" }).click();
-	await expect(page).toHaveURL(/tag=3D(?:%20|\+)printing/);
+	await expect(page).toHaveURL(/\/blog\/tags\/3d-printing\/$/);
 	await expect(page.getByText("Showing 1 of 1 posts", { exact: true })).toBeVisible();
-	await expect(page.locator(".cf-post-card")).toContainText("Bambu Lab P2S");
+	await expect(page.locator(".cf-post-card").first()).toContainText("Bambu Lab P2S");
 });
 
 test("asciinema recordings hydrate into the design-system player", async ({ page }) => {

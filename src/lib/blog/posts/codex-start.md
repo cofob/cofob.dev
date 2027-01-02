@@ -1,4 +1,5 @@
 ---
+translationKey: codex-start
 title: "codex-start: Codex в отдельном контейнере"
 description: "Codex в изолированном Docker-окружении с отдельными git worktree."
 published: 2026-07-10T18:00:00+00:00
@@ -59,6 +60,7 @@ draft: false
     	sourceName="стикерпак The Gates of Orgrimmar"
     	sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
     	rotation={3}
+    	opaque
     />
 
 </WarningBlock>
@@ -94,6 +96,7 @@ draft: false
     	sourceName="стикерпак The Gates of Orgrimmar"
     	sourceUrl="https://t.me/addstickers/the_gates_of_orgrimmar"
     	rotation={-3}
+    	opaque
     />
 
 </NoticeBlock>
@@ -130,4 +133,5 @@ draft: false
 	sourceName="стикерпак PhSilver"
 	sourceUrl="https://t.me/addstickers/PhSilver"
 	rotation={3}
+	opaque
 />

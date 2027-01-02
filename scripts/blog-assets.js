@@ -4,10 +4,12 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import satori from "satori";
+import { validatePostLinks } from "./blog-links.js";
 import sharp from "sharp";
 import {
 	MARKDOWN_IMAGE_PATTERN,
 	MARKDOWN_LINK_PATTERN,
+	findDarkVariant,
 	isRemoteAsset,
 	readSourcePosts,
 	resolvePostAsset,
@@ -64,16 +66,29 @@ function addReference(references, root, post, reference, role, required) {
 	const entry = references.get(resolved.sourceKey) ?? { ...resolved, roles: new Set() };
 	entry.roles.add(role);
 	references.set(resolved.sourceKey, entry);
+	return entry;
+}
+
+/** Add an image of the post body together with its dark variant. */
+function addImage(references, root, post, reference) {
+	const entry = addReference(references, root, post, reference, "display", true);
+	const dark = entry && findDarkVariant(root, post.slug, entry);
+	if (!dark) return;
+	const darkEntry = references.get(dark.sourceKey) ?? { ...dark, roles: new Set() };
+	darkEntry.roles.add("display");
+	references.set(dark.sourceKey, darkEntry);
+	entry.dark = dark.sourceKey;
 }
 
 function collectPostReferences(root, post) {
 	const references = new Map();
 	if (post.cover) addReference(references, root, post, post.cover, "display", true);
+	if (post.coverDark) addReference(references, root, post, post.coverDark, "display", true);
 	if (post.socialImage) addReference(references, root, post, post.socialImage, "social", true);
 
 	const prose = stripCodeFences(post.source);
 	for (const match of prose.matchAll(MARKDOWN_IMAGE_PATTERN)) {
-		addReference(references, root, post, match[2], "display", true);
+		addImage(references, root, post, match[2]);
 	}
 	for (const match of prose.matchAll(MARKDOWN_LINK_PATTERN)) {
 		addReference(references, root, post, match[2], "original", false);
@@ -89,7 +104,8 @@ function collectPostReferences(root, post) {
 			["img", "sticker"].includes(tag.toLowerCase()) || ["poster", "avatar"].includes(attribute.toLowerCase())
 				? "display"
 				: "original";
-		addReference(references, root, post, reference, role, true);
+		if (tag.toLowerCase() === "img") addImage(references, root, post, reference);
+		else addReference(references, root, post, reference, role, true);
 	}
 	for (const match of prose.matchAll(/<a\b[^>]*?\bhref=(['"])([^'"]+)\1[^>]*>/gi)) {
 		addReference(references, root, post, match[2], "original", false);
@@ -356,7 +372,9 @@ async function emitSiteSocialImage(writer, root) {
 export async function prepareBlogAssets({ root = process.cwd(), includePreviews = false } = {}) {
 	const prefix = "blog";
 	const buildTime = new Date().toISOString();
-	const posts = readSourcePosts(root, buildTime, includePreviews);
+	const allPosts = readSourcePosts(root, buildTime, true);
+	await validatePostLinks(root, allPosts);
+	const posts = allPosts.filter((post) => includePreviews || post.isPublic);
 	const buildRoot = path.resolve(root, ".blog-build");
 	const stageRoot = path.join(buildRoot, "static");
 	await rm(buildRoot, { recursive: true, force: true });
@@ -376,6 +394,7 @@ export async function prepareBlogAssets({ root = process.cwd(), includePreviews 
 			const entry = {};
 			if (reference.roles.has("display")) entry.image = await createResponsiveImage(writer, post.slug, reference);
 			if (reference.roles.has("original")) entry.original = await emitOriginal(writer, post.slug, reference);
+			if (reference.dark) entry.dark = reference.dark;
 			assets[reference.sourceKey] = entry;
 		}
 		manifest.posts[post.slug] = {

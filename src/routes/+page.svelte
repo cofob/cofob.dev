@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
+	import { blogHref } from "#lib/blog/links.ts";
 	import { siteSocialImage } from "#lib/blog/catalog.ts";
 	import { Meta, BlueLine, Container, Heading, Link, Section, Stack, Text } from "#lib/components/index.ts";
 	import LatestPostLink from "#lib/components/blog/LatestPostLink.svelte";
@@ -31,7 +31,7 @@
 		<Section>
 			<Stack gap="sm">
 				<LatestPostLink post={data.latestPost} />
-				<Link href={resolve("/blog")} underline="hover">All posts</Link>
+				<Link href={blogHref()} underline="hover">All posts</Link>
 			</Stack>
 		</Section>
 	{/if}

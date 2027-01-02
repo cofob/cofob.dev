@@ -15,15 +15,9 @@
 	} from "@cofob2/design-system-svelte";
 	import CommentThread from "./CommentThread.svelte";
 
-	let {
-		source,
-		lang,
-		mode,
-		initial,
-	}: { source: string; lang: string; mode: "automatic" | "manual"; initial?: CommentsResult } = $props();
+	let { source, lang }: { source: string; lang: string } = $props();
 
-	let loadedResult = $state<CommentsResult | undefined>();
-	let result = $derived(loadedResult ?? initial);
+	let result = $state<CommentsResult | undefined>();
 	let loading = $state(false);
 	let copied = $state(false);
 	let cacheKey = $derived(`cofob-blog-comments:${source}`);
@@ -41,18 +35,18 @@
 					parsed.result.state === "ready" &&
 					Array.isArray(parsed.result.comments)
 				) {
-					loadedResult = parsed.result;
+					result = parsed.result;
 					return;
 				}
 			}
 
 			const { fetchFediverseComments } = await import("#lib/fediverse/comments.ts");
-			loadedResult = await fetchFediverseComments(source);
-			if (loadedResult.state === "ready") {
-				sessionStorage.setItem(cacheKey, JSON.stringify({ storedAt: Date.now(), result: loadedResult }));
+			result = await fetchFediverseComments(source);
+			if (result.state === "ready") {
+				sessionStorage.setItem(cacheKey, JSON.stringify({ storedAt: Date.now(), result: result }));
 			}
 		} catch {
-			loadedResult = { state: "error", message: "Comments could not be loaded in this browser." };
+			result = { state: "error", message: "Comments could not be loaded in this browser." };
 		} finally {
 			loading = false;
 		}
@@ -80,16 +74,13 @@
 			<Link href={source} external rel="nofollow noopener noreferrer">View source thread</Link>
 		</Inline>
 
-		{#if mode === "manual" && !result}
+		{#if !result}
 			<Text>
 				Comments are hosted on a remote Fediverse instance. Loading them will contact that instance and may load remote
 				avatars or media.
 			</Text>
 			<Button onclick={loadComments} {loading}>{loading ? "Loading…" : "Load comments"}</Button>
 		{:else if result?.state === "ready"}
-			{#if result.stale}<Alert tone="warning">
-					Showing cached comments because the remote instance is unavailable.
-				</Alert>{/if}
 			{#if result.comments.length > 0}
 				<CommentThread comments={result.comments} {lang} />
 			{:else}

@@ -1,4 +1,5 @@
 ---
+translationKey: bambu-lab-p2s-filament-settings
 title: "Filament settings for Bambu Lab P2S"
 description: "My filament settings for the Bambu Lab P2S."
 published: 2026-07-11T18:00:00+00:00

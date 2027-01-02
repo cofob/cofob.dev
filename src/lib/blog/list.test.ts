@@ -11,6 +11,8 @@ function post(slug: string, tags: string[]): PostSummary {
 		lang: "en",
 		tags,
 		draft: false,
+		aliases: [],
+		readingMinutes: 1,
 		isPublic: true,
 	};
 }

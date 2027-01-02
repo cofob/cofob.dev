@@ -20,6 +20,8 @@ const post: PostMetadata = {
 	lang: "en",
 	tags: ["testing"],
 	draft: false,
+	aliases: [],
+	readingMinutes: 1,
 	socialImage: image,
 	isPublic: true,
 };

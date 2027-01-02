@@ -1,3 +1,5 @@
+export const prerender = true;
+
 export async function GET() {
 	const headers = {
 		"Cache-Control": "public, max-age=3600",

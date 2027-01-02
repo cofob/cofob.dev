@@ -7,11 +7,14 @@ import {
 	readSourcePosts,
 	resolvePostAsset,
 } from "./blog-content.js";
+import { analyzePostText } from "./blog-text.js";
 
 const CATALOG_ID = "virtual:blog-catalog";
 const COMPONENTS_ID = "virtual:blog-components";
+const TEXT_ID = "virtual:blog-text";
 const RESOLVED_CATALOG_ID = `\0${CATALOG_ID}`;
 const RESOLVED_COMPONENTS_ID = `\0${COMPONENTS_ID}`;
+const RESOLVED_TEXT_ID = `\0${TEXT_ID}`;
 
 function readManifest(root) {
 	if (process.env.BLOG_ASSETS_PREPARED !== "1") return;
@@ -54,7 +57,7 @@ function getManifestAsset(root, slug, reference, manifest) {
 }
 
 function resolvePost(root, post, manifest) {
-	const { modulePath, source, cover, coverAlt, socialImage, socialImageAlt, ...metadata } = post;
+	const { modulePath, source, cover, coverAlt, coverDark, socialImage, socialImageAlt, ...metadata } = post;
 	void source;
 	void socialImage;
 	void socialImageAlt;
@@ -65,6 +68,13 @@ function resolvePost(root, post, manifest) {
 		: undefined;
 	if (cover && !coverAsset) throw new Error(`${post.slug}: prepared cover is missing from the asset manifest`);
 
+	const coverDarkAsset = coverDark
+		? !manifest
+			? basicImage(coverDark, coverAlt)
+			: getManifestAsset(root, post.slug, coverDark, manifest)?.image
+		: undefined;
+	if (coverDark && !coverDarkAsset) throw new Error(`${post.slug}: dark cover is missing from the asset manifest`);
+
 	const generatedSocial = manifest?.posts?.[post.slug]?.socialImage;
 	const resolvedSocial = generatedSocial;
 	if (manifest && !resolvedSocial)
@@ -74,6 +84,7 @@ function resolvePost(root, post, manifest) {
 		...metadata,
 		slug: post.slug,
 		cover: coverAsset,
+		coverDark: coverDarkAsset,
 		socialImage: resolvedSocial,
 		comments: post.comments,
 		isPublic: post.isPublic,
@@ -90,9 +101,25 @@ function escapeAttribute(value) {
 	return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-function responsiveImageMarkup(asset, alt) {
-	const dimensions = asset.width > 0 ? ` width="${asset.width}" height="${asset.height}"` : "";
-	return `<figure class="cf-responsive-image"><span class="cf-responsive-image__media"><img class="cf-responsive-image__light" src="${escapeAttribute(asset.src)}" srcset="${escapeAttribute(asset.srcset)}" sizes="(min-width: 800px) 768px, calc(100vw - 2rem)"${dimensions} alt="${escapeAttribute(alt)}" loading="lazy" decoding="async"></span></figure>`;
+function responsiveImageMarkup(asset, alt, dark) {
+	const image = (variant, theme) => {
+		const dimensions = variant.width > 0 ? ` width="${variant.width}" height="${variant.height}"` : "";
+		return `<img class="cf-responsive-image__${theme}" src="${escapeAttribute(variant.src)}" srcset="${escapeAttribute(variant.srcset)}" sizes="(min-width: 800px) 768px, calc(100vw - 2rem)"${dimensions} alt="${escapeAttribute(alt)}" loading="lazy" decoding="async">`;
+	};
+	return `<figure class="cf-responsive-image"${dark ? DARK_IMAGE_ATTRIBUTE : ""}><span class="cf-responsive-image__media">${image(asset, "light")}${dark ? image(dark, "dark") : ""}</span></figure>`;
+}
+
+const DARK_IMAGE_ATTRIBUTE = ' data-has-dark-image="true"';
+
+/** Repeat an authored `<img>` for the dark theme. Spans keep the result valid inside a paragraph. */
+function themedImageMarkup(tag, lightSource, darkSource) {
+	const variant = (source, theme) => {
+		const image = tag
+			.replace(/\ssrc=(['"])[^'"]*\1/i, ` src="${escapeAttribute(source)}"`)
+			.replace(/\s(?:srcset|loading|class)=(['"])[^'"]*\1/gi, "");
+		return image.replace(/^<img/i, `<img class="cf-responsive-image__${theme}" loading="lazy"`);
+	};
+	return `<span class="cf-responsive-image"${DARK_IMAGE_ATTRIBUTE}>${variant(lightSource, "light")}${variant(darkSource, "dark")}</span>`;
 }
 
 export function rewritePostMarkdown(root, id, source, manifest) {
@@ -114,6 +141,8 @@ export function rewritePostMarkdown(root, id, source, manifest) {
 						? entry?.image?.src
 						: entry?.original?.url;
 				if (!url) return original;
+				const dark = tag.toLowerCase() === "img" ? postAssets[entry.dark]?.image : undefined;
+				if (dark) return themedImageMarkup(original, url + resolved.suffix, dark.src);
 				return `<${tag}${before}${attribute}=${quote}${escapeAttribute(url + resolved.suffix)}${quote}${after}>`;
 			},
 		);
@@ -121,9 +150,10 @@ export function rewritePostMarkdown(root, id, source, manifest) {
 		rewritten = rewritten.replace(MARKDOWN_IMAGE_PATTERN, (original, alt, reference) => {
 			if (isRemoteAsset(reference)) return original;
 			const resolved = resolvePostAsset(root, slug, reference);
-			const asset = postAssets[resolved.sourceKey]?.image;
+			const entry = postAssets[resolved.sourceKey];
+			const asset = entry?.image;
 			if (!asset) throw new Error(`${slug}: optimized image is missing for ${reference}`);
-			return responsiveImageMarkup(asset, alt);
+			return responsiveImageMarkup(asset, alt, postAssets[entry.dark]?.image);
 		});
 
 		return rewritten.replace(MARKDOWN_LINK_PATTERN, (original, label, reference) => {
@@ -177,24 +207,38 @@ export function blogContentPlugin({ buildTime }) {
 		resolveId(id) {
 			if (id === CATALOG_ID) return RESOLVED_CATALOG_ID;
 			if (id === COMPONENTS_ID) return RESOLVED_COMPONENTS_ID;
+			if (id === TEXT_ID) return RESOLVED_TEXT_ID;
 		},
-		load(id) {
-			if (id !== RESOLVED_CATALOG_ID && id !== RESOLVED_COMPONENTS_ID) return;
+		async load(id) {
+			if (![RESOLVED_CATALOG_ID, RESOLVED_COMPONENTS_ID, RESOLVED_TEXT_ID].includes(id)) return;
 			const manifest = readManifest(root);
 			const effectiveBuildTime = manifest?.buildTime ?? buildTime;
-			const posts = readSourcePosts(root, effectiveBuildTime, includePreviews).map((post) =>
-				resolvePost(root, post, manifest),
-			);
+			const sourcePosts = readSourcePosts(root, effectiveBuildTime, includePreviews);
 
-			if (id === RESOLVED_CATALOG_ID) {
-				return `export const buildTime = ${JSON.stringify(effectiveBuildTime)};\nexport const siteSocialImage = ${JSON.stringify(
-					manifest?.siteSocialImage,
-				)};\nexport const posts = [${posts.map(serializePost).join(",")}];`;
+			if (id === RESOLVED_COMPONENTS_ID) {
+				const entries = sourcePosts.map(
+					(post) => `${JSON.stringify(post.slug)}: () => import(${JSON.stringify(post.modulePath)})`,
+				);
+				return `export const postLoaders = {${entries.join(",")}};`;
 			}
 
-			const imports = posts.map((post, index) => `import Post${index} from ${JSON.stringify(post.modulePath)};`);
-			const entries = posts.map((post, index) => `${JSON.stringify(post.slug)}: Post${index}`);
-			return `${imports.join("\n")}\nexport const postComponents = {${entries.join(",")}};`;
+			const texts = await Promise.all(sourcePosts.map((post) => analyzePostText(post.slug, post.source)));
+			if (id === RESOLVED_TEXT_ID) {
+				const entries = sourcePosts.map((post, index) => {
+					const { headings, sections } = texts[index];
+					return [post.slug, { headings, sections }];
+				});
+				return `export const postTexts = ${JSON.stringify(Object.fromEntries(entries))};`;
+			}
+
+			const posts = sourcePosts.map((post, index) => ({
+				...resolvePost(root, post, manifest),
+				readingMinutes: texts[index].readingMinutes,
+			}));
+
+			return `export const buildTime = ${JSON.stringify(effectiveBuildTime)};\nexport const siteSocialImage = ${JSON.stringify(
+				manifest?.siteSocialImage,
+			)};\nexport const posts = [${posts.map(serializePost).join(",")}];`;
 		},
 		transform: {
 			// MDsveX compiles Markdown in a "pre" transform, so the source must be rewritten in an earlier one.
@@ -214,7 +258,7 @@ export function blogContentPlugin({ buildTime }) {
 				await prepareBlogAssets({ root, includePreviews: true });
 			}
 
-			for (const id of [RESOLVED_CATALOG_ID, RESOLVED_COMPONENTS_ID]) {
+			for (const id of [RESOLVED_CATALOG_ID, RESOLVED_COMPONENTS_ID, RESOLVED_TEXT_ID]) {
 				const module = context.server.moduleGraph.getModuleById(id);
 				if (module) context.server.moduleGraph.invalidateModule(module);
 			}

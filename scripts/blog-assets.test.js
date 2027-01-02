@@ -52,6 +52,10 @@ coverAlt: A red test image
 [Read another post](/blog/another-post/)
 `,
 	);
+	await writeFile(
+		path.join(root, "src/lib/blog/posts/another-post.md"),
+		"---\ntitle: Another\ndescription: A linked post.\npublished: 2025-01-01T10:00:00+00:00\ndraft: false\n---\n\nText\n",
+	);
 	await sharp({ create: { width: 1600, height: 900, channels: 4, background: "#dc2626" } })
 		.png()
 		.toFile(path.join(root, "static/blog/test-post/hero.png"));
@@ -104,6 +108,37 @@ describe("blog asset preparation", () => {
 		expect(rewritten).toContain(sticker.image.src);
 		expect(rewritten).toMatch(/src="\/blog\/test-post\/session\.[a-f0-9]{12}\.cast"/);
 		expect(rewritten).toContain("[Read another post](/blog/another-post/)");
+	});
+
+	it("pairs images with their dark variants", async () => {
+		const root = await fixtureRoot();
+		const assets = path.join(root, "static/blog/test-post");
+		const image = (background) => sharp({ create: { width: 320, height: 180, channels: 3, background } });
+		await image("white").png().toFile(path.join(assets, "chart.png"));
+		await image("black").webp().toFile(path.join(assets, "chart.dark.webp"));
+		const postPath = path.join(root, "src/lib/blog/posts/test-post.md");
+		const source = `${(await readFile(postPath, "utf8")).replace("coverAlt:", "coverDark: chart.dark.webp\ncoverAlt:")}
+![A chart](chart.png)
+
+Text <img src="chart.png" alt="Inline chart" width="40"> end
+`;
+		await writeFile(postPath, source);
+		const manifest = await prepareBlogAssets({ root, includePreviews: true });
+		const { assets: prepared } = manifest.posts["test-post"];
+		expect(prepared["blog/test-post/chart.png"].dark).toBe("blog/test-post/chart.dark.webp");
+		expect(prepared["blog/test-post/hero.png"].dark).toBeUndefined();
+		const dark = prepared["blog/test-post/chart.dark.webp"].image.src;
+
+		const rewritten = rewritePostMarkdown(root, postPath, source, manifest);
+		expect(rewritten).toContain('<figure class="cf-responsive-image" data-has-dark-image="true">');
+		expect(rewritten).toContain(`<img class="cf-responsive-image__dark" src="${dark}"`);
+		expect(rewritten).toContain(
+			`<img class="cf-responsive-image__dark" loading="lazy" src="${dark}" alt="Inline chart" width="40">`,
+		);
+		expect(rewritten.match(/data-has-dark-image/g)).toHaveLength(2);
+
+		await image("black").png().toFile(path.join(assets, "chart.dark.png"));
+		await expect(prepareBlogAssets({ root, includePreviews: true })).rejects.toThrow("more than one dark image");
 	});
 
 	it("does not upscale small images", () => {

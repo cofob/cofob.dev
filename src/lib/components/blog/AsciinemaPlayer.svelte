@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { AsciinemaPlayer as DesignSystemAsciinemaPlayer } from "@cofob2/design-system-asciinema-player/svelte";
 	import { asciinemaPlayerHref } from "#lib/blog/asciinema.ts";
-	import { getBlogRenderMode } from "#lib/blog/render-mode.ts";
+	import { getBlogMessages, getBlogRenderMode } from "#lib/blog/render-mode.ts";
 	import { loadTerminalFont, terminalFontFamily } from "#lib/blog/terminal-font.ts";
 	import { Alert } from "@cofob2/design-system-svelte";
 	import { onMount } from "svelte";
@@ -10,7 +10,7 @@
 		src,
 		cols,
 		rows,
-		label = "Запись терминальной сессии",
+		label: customLabel,
 		directFallback = false,
 		preload = true,
 	}: {
@@ -22,6 +22,9 @@
 		preload?: boolean;
 	} = $props();
 	const renderMode = getBlogRenderMode();
+	const messages = getBlogMessages();
+	let label = $derived(customLabel ?? messages().recording);
+	let fallbackLabel = $derived(directFallback ? messages().openRecordingFile : messages().openRecording);
 	let fontReady = $state(false);
 	onMount(() => {
 		if (renderMode === "portable") return;
@@ -58,14 +61,14 @@
 				{label}
 				{fallbackHref}
 				labels={{
-					loadingTitle: "Терминальная запись",
-					errorTitle: "Плеер не загрузился",
-					fallbackLink: directFallback ? "Открыть запись напрямую" : "Открыть запись в плеере",
+					loadingTitle: messages().recording,
+					errorTitle: messages().recordingFailed,
+					fallbackLink: fallbackLabel,
 				}}
 			/>
 		{:else}
-			<Alert title="Терминальная запись" tone="info">
-				<a href={fallbackHref}>{directFallback ? "Открыть запись напрямую" : "Открыть запись в плеере"}</a>
+			<Alert title={messages().recording} tone="info">
+				<a href={fallbackHref}>{fallbackLabel}</a>
 			</Alert>
 		{/if}
 	</figure>

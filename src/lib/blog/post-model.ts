@@ -1,10 +1,11 @@
 import type { PostModel } from "@cofob2/design-system-svelte";
 import { formatPostDate } from "./format";
+import { blogMessages } from "./messages";
 import type { PostSummary } from "./types";
 
 export type PostModelSource = Pick<
 	PostSummary,
-	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags"
+	"slug" | "title" | "description" | "published" | "updated" | "lang" | "tags" | "readingMinutes"
 > &
 	Partial<Pick<PostSummary, "cover">>;
 
@@ -18,6 +19,7 @@ export function toPostModel(post: PostModelSource, href: string): PostModel {
 		publishedAt: post.published,
 		updated: post.updated ? formatPostDate(post.updated, post.lang) : undefined,
 		updatedAt: post.updated,
+		readingTime: blogMessages(post.lang).readingTime(post.readingMinutes),
 		lang: post.lang,
 		tags: post.tags,
 		cover: post.cover
