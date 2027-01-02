@@ -55,7 +55,7 @@ try {
 	const home = await fetch(`${origin}/`);
 	assert.equal(home.status, 200);
 	assert.equal(home.headers.get("x-content-type-options"), "nosniff");
-	assert.equal(home.headers.get("strict-transport-security"), "max-age=31536000");
+	assert.equal(home.headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains; preload");
 	assert.equal(home.headers.get("cache-control"), "public, max-age=300");
 	const homeHtml = await home.text();
 	assert.match(homeHtml, /Hi! I/);
