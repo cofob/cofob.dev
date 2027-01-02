@@ -12,9 +12,9 @@ export function asciinemaPlayerHref(source: string): string {
 	return `/blog/play_asciinema/?${search}`;
 }
 
-export function getAsciinemaPageData(
-	url: URL,
-): { source: string; error?: undefined } | { source?: undefined; error: string } {
+export function getAsciinemaPageData(url: {
+	searchParams: Pick<URLSearchParams, "get">;
+}): { source: string; error?: undefined } | { source?: undefined; error: string } {
 	const value = url.searchParams.get("url");
 	if (!value) return { error: "Recording URL is missing." };
 

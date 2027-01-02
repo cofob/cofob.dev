@@ -1,5 +1,4 @@
-import cloudflareAdapter from "@sveltejs/adapter-cloudflare";
-import nodeAdapter from "@sveltejs/adapter-node";
+import { staticAdapter } from "./scripts/static-adapter.js";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { mdsvex } from "mdsvex";
 import { defineConfig } from "vite";
@@ -8,16 +7,6 @@ import { MARKDOWN_OPTIONS } from "./scripts/blog-text.js";
 import { createCodeHighlighter } from "./scripts/code-highlighter.js";
 
 const buildTime = new Date().toISOString();
-
-function getAdapter() {
-	switch (process.env.DEPLOY_TARGET) {
-		case "cloudflare":
-			return cloudflareAdapter();
-		case "node":
-		default:
-			return nodeAdapter({ precompress: true });
-	}
-}
 
 export default defineConfig({
 	plugins: [
@@ -30,7 +19,8 @@ export default defineConfig({
 			...MARKDOWN_OPTIONS,
 		}),
 		sveltekit({
-			adapter: getAdapter(),
+			adapter: staticAdapter(),
+			paths: { relative: false },
 			compilerOptions: {
 				cssHash: ({ css, hash }) => `css-${hash(css)}`,
 			},

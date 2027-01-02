@@ -25,14 +25,14 @@ test("lists show one version of each post and switch the language", async ({ pag
 	await expect(cards.first()).toContainText("Filament settings for Bambu Lab P2S");
 	const languages = page.getByRole("navigation", { name: "Post language" });
 	await languages.getByRole("link", { name: "Русский" }).click();
-	await expect(page).toHaveURL(/\/blog\/\?lang=ru$/);
+	await expect(page).toHaveURL(/\/blog\/lang\/ru\/$/);
 	await expect(cards).toHaveCount(2);
 	await expect(cards.first()).toContainText("Настройки филамента");
 	await expect(languages.getByRole("link", { name: "Русский" })).toHaveAttribute("aria-current", "page");
 
 	await cards.first().click();
 	await page.getByRole("link", { name: "3D printing" }).click();
-	await expect(page).toHaveURL(/\/blog\/tags\/3d-printing\/\?lang=ru$/);
+	await expect(page).toHaveURL(/\/blog\/tags\/3d-printing\/lang\/ru\/$/);
 	await expect(cards).toHaveCount(1);
 	await expect(cards).toContainText("Настройки филамента");
 });

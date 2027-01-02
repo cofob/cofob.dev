@@ -2,36 +2,60 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { readFileSync, readdirSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { resolve } from "node:path";
 
-const port = 41000 + (process.pid % 1000);
-const origin = `http://127.0.0.1:${port}`;
-const server = spawn(process.execPath, ["build/index.js"], {
-	env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
-	stdio: ["ignore", "pipe", "pipe"],
-});
-
+const assets = resolve(process.env.STATIC_ASSETS_DIR ?? "build");
+const providedOrigin = process.env.STATIC_ORIGIN;
+const server = providedOrigin
+	? undefined
+	: spawn(
+			process.execPath,
+			[
+				"node_modules/wrangler/bin/wrangler.js",
+				"dev",
+				"--local",
+				"--config",
+				"wrangler.jsonc",
+				"--assets",
+				assets,
+				"--ip",
+				"127.0.0.1",
+				"--port",
+				"0",
+				"--inspector-port",
+				"0",
+				"--show-interactive-dev-session=false",
+			],
+			{
+				env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
+				detached: process.platform !== "win32",
+				stdio: ["ignore", "pipe", "pipe"],
+			},
+		);
+const exited = server && once(server, "exit");
 let serverOutput = "";
-server.stdout.on("data", (chunk) => (serverOutput += chunk));
-server.stderr.on("data", (chunk) => (serverOutput += chunk));
+server?.stdout.on("data", (chunk) => (serverOutput += chunk));
+server?.stderr.on("data", (chunk) => (serverOutput += chunk));
 
-const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-async function waitForServer() {
-	for (let attempt = 0; attempt < 50; attempt += 1) {
-		if (server.exitCode !== null) throw new Error(`Server exited before startup:\n${serverOutput}`);
-		try {
-			const response = await fetch(`${origin}/`);
-			if (response.ok) return response;
-		} catch {
-			// The server is still starting.
+async function waitForOrigin() {
+	if (providedOrigin) return providedOrigin;
+	for (let attempt = 0; attempt < 100; attempt += 1) {
+		if (server.exitCode !== null || server.signalCode !== null) {
+			throw new Error(`Workers Static Assets exited before startup:\n${serverOutput}`);
 		}
-		await delay(100);
+		const origin = serverOutput.match(/Ready on (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
+		if (origin) return origin;
+		await new Promise((resolve) => setTimeout(resolve, 100));
 	}
-	throw new Error(`Server did not start in time:\n${serverOutput}`);
+	throw new Error(`Workers Static Assets did not start in time:\n${serverOutput}`);
 }
 
 try {
-	const home = await waitForServer();
+	const origin = await waitForOrigin();
+	const home = await fetch(`${origin}/`);
+	assert.equal(home.status, 200);
+	assert.equal(home.headers.get("x-content-type-options"), "nosniff");
+	assert.equal(home.headers.get("strict-transport-security"), "max-age=31536000; includeSubDomains; preload");
 	assert.equal(home.headers.get("cache-control"), "public, max-age=300");
 	const homeHtml = await home.text();
 	assert.match(homeHtml, /Hi! I/);
@@ -74,9 +98,11 @@ try {
 	assert.match(searchIndex.headers.get("content-type") ?? "", /^application\/json/);
 	assert.ok((await searchIndex.json()).some((entry) => entry.slug === "codex-start" && entry.tags.includes("project")));
 
-	const taggedBlog = await fetch(`${origin}/blog/?tag=PROJECT`, { redirect: "manual" });
-	assert.equal(taggedBlog.status, 301);
-	assert.equal(taggedBlog.headers.get("location"), "/blog/tags/project/");
+	const blogRedirect = await fetch(`${origin}/blog?tag=PROJECT`, { redirect: "manual" });
+	assert.equal(blogRedirect.status, 308);
+	assert.equal(new URL(blogRedirect.headers.get("location"), origin).pathname, "/blog/");
+	assert.equal(new URL(blogRedirect.headers.get("location"), origin).search, "?tag=PROJECT");
+
 	const tagPage = await fetch(`${origin}/blog/tags/project/`);
 	assert.equal(tagPage.status, 200);
 	const tagPageText = await tagPage.text();
@@ -134,8 +160,10 @@ try {
 	const sitemap = await fetch(`${origin}/sitemap.xml`);
 	assert.equal(sitemap.status, 200);
 	assert.match(sitemap.headers.get("content-type") ?? "", /^application\/xml/);
-	assert.match(await sitemap.text(), /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
-	assert.match(await (await fetch(`${origin}/sitemap.xml`)).text(), /https:\/\/cofob\.dev\/blog\//);
+	const sitemapText = await sitemap.text();
+	assert.match(sitemapText, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
+	assert.match(sitemapText, /<loc>https:\/\/cofob\.dev\/blog\/lang\/ru\/<\/loc>/);
+	assert.match(sitemapText, /hreflang="ru" href="https:\/\/cofob\.dev\/blog\/tags\/project\/lang\/ru\/"/);
 
 	const rss = await fetch(`${origin}/rss.xml`);
 	assert.equal(rss.status, 200);
@@ -164,20 +192,37 @@ try {
 	);
 	assert.doesNotMatch(atomText, /chat-avatar|Загрузка плеера/);
 
-	const asciinemaPlayer = await fetch(
-		`${origin}/blog/play_asciinema/?url=${encodeURIComponent("/blog/codex-start/codex-start-demo.0607f3aebac2.cast")}`,
-	);
-	assert.equal(asciinemaPlayer.status, 200);
-	assert.match(await asciinemaPlayer.text(), /Terminal recording/);
+	const player = await fetch(`${origin}/blog/play_asciinema/`);
+	assert.equal(player.status, 200);
+	assert.match(await player.text(), /<title>Terminal recording/);
 
-	const rejectedAsciinemaPlayer = await fetch(
-		`${origin}/blog/play_asciinema/?url=${encodeURIComponent("https://evil.example/demo.cast")}`,
-	);
-	assert.equal(rejectedAsciinemaPlayer.status, 200);
-	assert.match(await rejectedAsciinemaPlayer.text(), /Asciinema source must be a local content-hashed \.cast asset/);
+	for (const path of [
+		"/pgp",
+		"/keys",
+		"/keys-git",
+		"/keys-git.asc",
+		"/keys.asc",
+		"/9AC4AC29.asc",
+		"/9AC4AC29.rev",
+		"/B8DDB818.asc",
+	]) {
+		const response = await fetch(`${origin}${path}`);
+		assert.equal(response.status, 200, path);
+		assert.equal(response.headers.get("content-type"), "text/plain", path);
+		assert.equal(response.headers.get("cache-control"), "public, max-age=3600", path);
+		assert.ok((await response.text()).length > 100, path);
+	}
+	const health = await fetch(`${origin}/healthz`);
+	assert.equal(health.status, 200);
+	assert.equal(health.headers.get("cache-control"), "no-store");
+	assert.equal(await health.text(), "ok\n");
+
+	const languageList = await fetch(`${origin}/blog/lang/ru/`);
+	assert.equal(languageList.status, 200);
+	assert.match(await languageList.text(), /Настройки филамента/);
 
 	// Each post must have its own browser chunk.
-	const clientRoot = "build/client/_app";
+	const clientRoot = `${assets}/_app`;
 	const clientScripts = readdirSync(clientRoot, { recursive: true }).filter((file) => file.endsWith(".js"));
 	const chunksWith = (text) =>
 		clientScripts.filter((file) => readFileSync(`${clientRoot}/${file}`, "utf8").includes(text));
@@ -189,11 +234,13 @@ try {
 
 	const missing = await fetch(`${origin}/missing`);
 	assert.equal(missing.status, 404);
+	assert.match(await missing.text(), /Page not found/);
 
-	console.log("Node adapter smoke tests passed");
+	console.log(`Static smoke tests passed on ${origin}`);
 } finally {
-	if (server.exitCode === null) {
-		server.kill("SIGTERM");
-		await once(server, "exit");
+	if (server && server.exitCode === null && server.signalCode === null) {
+		if (process.platform === "win32") server.kill("SIGTERM");
+		else process.kill(-server.pid, "SIGTERM");
 	}
+	await exited;
 }

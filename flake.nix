@@ -1,5 +1,5 @@
 {
-  description = "Svelte-powered site";
+  description = "Svelte-powered static site";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -11,23 +11,13 @@
       (system:
         let
           pkgs = import nixpkgs { inherit system; };
-          cofob-dev = pkgs.callPackage ./package.nix { };
         in
         {
           devShells.default = pkgs.mkShell {
             packages = [ pkgs.nodejs_24 ];
           };
 
-          packages.default = cofob-dev;
-          packages.dockerImage = pkgs.dockerTools.buildLayeredImage {
-            name = "cofob-dev";
-            tag = "latest";
-            contents = [ cofob-dev ];
-            config = {
-              Cmd = [ "${cofob-dev}/bin/cofob-dev" ];
-              ExposedPorts = { "3000/tcp" = { }; };
-            };
-          };
+          packages.default = pkgs.callPackage ./package.nix { };
         }
       );
 }

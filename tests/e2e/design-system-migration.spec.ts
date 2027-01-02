@@ -34,7 +34,12 @@ test("theme preference cycles and persists across reloads", async ({ page }) => 
 	await expect(toggle).toHaveAttribute("data-preference", "light");
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-	await toggle.click();
+	await expect(async () => {
+		if ((await toggle.getAttribute("data-preference")) === "light") {
+			await (await visibleThemeToggle(page)).click({ timeout: 1_000 });
+		}
+		await expect(toggle).toHaveAttribute("data-preference", "dark", { timeout: 1_000 });
+	}).toPass();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 	await page.reload();
 	toggle = await visibleThemeToggle(page);

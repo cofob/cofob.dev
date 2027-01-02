@@ -175,7 +175,7 @@
 				{/if}
 
 				{#if data.post.comments}
-					<Comments source={data.post.comments} lang={data.post.lang} mode={data.commentMode} initial={data.comments} />
+					<Comments source={data.post.comments} lang={data.post.lang} />
 				{/if}
 			</Stack>
 		</article>

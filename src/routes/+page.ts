@@ -4,10 +4,4 @@ import { getPublicPosts } from "#lib/blog/catalog.ts";
 
 export const ssr = true;
 
-export const load: PageLoad = async ({ setHeaders }) => {
-	setHeaders({
-		"cache-control": "public, max-age=300",
-	});
-
-	return { latestPost: preferLanguage(getPublicPosts(), DEFAULT_LANGUAGE)[0] };
-};
+export const load: PageLoad = () => ({ latestPost: preferLanguage(getPublicPosts(), DEFAULT_LANGUAGE)[0] });
