@@ -1,7 +1,7 @@
 {
 	"name": "cofob-dev",
 	"type": "module",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"license": "SEE LICENSE IN LICENSE",
 	"description": "svelte-powered website",
 	"homepage": "https://cofob.dev/",
@@ -77,5 +77,10 @@
 		"sharp": "0.35.6",
 		"shiki": "4.8.3",
 		"zod": "^4.6.7"
+	},
+	"overrides": {
+		"miniflare": {
+			"ws": "8.23.4"
+		}
 	}
 }

@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm audit --audit-level=high
+
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Build the Worker as for a deployment
+        run: npm run build:cloudflare && npx wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"
+          DEPLOY_TARGET: cloudflare
+      - name: Run the HTTP tests against the Worker
+        run: node scripts/smoke-static.mjs
+
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: docker/setup-buildx-action@v4
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verify and package the static site
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          bash scripts/package-static.sh "$version" dist
+          unpacked=$(mktemp -d)
+          tar --same-permissions -xzf "dist/cofob.dev-$version.tar.gz" -C "$unpacked"
+          context="$unpacked/cofob.dev-$version"
+          docker buildx build --load --tag cofob.dev:test -f Dockerfile "$context"
+          STATIC_ASSETS_DIR="$context/site" bash scripts/smoke-static-image.sh cofob.dev:test \
+            bash -c 'node scripts/smoke-static.mjs && npx playwright test static.spec.ts --workers=4'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7

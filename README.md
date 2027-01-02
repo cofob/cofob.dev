@@ -57,7 +57,21 @@ Asciinema recordings belong beside their post in `static/blog/<post-slug>/` and 
 
 Every generated site and blog asset ships in the build. Media from `@cofob2/design-system-stickers` loads from `https://sticks.cfb.wtf`.
 
-The Nix flake packages the static files and an nginx image. GitHub Releases provides the archive for the native nginx deployment. See [self-hosting](docs/self-hosting.md).
+The Nix flake packages the static files. GitHub Releases provides `cofob.dev-VERSION.tar.gz` and `SHA256SUMS` for nginx. See [self-hosting](docs/self-hosting.md) for the ingress configuration.
+
+### Container image
+
+The release workflow publishes the same site to `ghcr.io/cofob/cofob.dev` for amd64 and arm64. The image serves HTTP on port 8080 as UID and GID 10001. TLS can terminate at the ingress.
+
+```sh
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/cofob/cofob.dev:latest
+```
+
+### Make a release
+
+1. Use `0.1.0` for the first release. For later releases, update `package.json` and `package-lock.json` together with `npm version patch --no-git-tag-version` and commit the version bump.
+2. Push the commit and a tag that matches the version, such as `v0.1.1`. For a release candidate use `v0.1.1-rc.1` with `0.1.1` in `package.json`.
+3. The release workflow reruns CI, publishes the image, and attaches the tested archive, checksums, and provenance to the tag. A manual CI run provides a test archive without a release.
 
 ## TypeScript compatibility
 

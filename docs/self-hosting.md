@@ -1,6 +1,6 @@
 # Self-hosting cofob.dev
 
-Build with `npm ci && npm run build`, or download the archive and SHA-256 file from a release. The release workflow runs on a `v*` tag or a manual dispatch. The same `site/` files work on Debian 13 nginx and Cloudflare Workers Static Assets. Node is needed at build time.
+Build with `npm ci && npm run build`, or download `cofob.dev-VERSION.tar.gz` and `SHA256SUMS` from a tagged release. The package job also publishes a test archive on a manual CI run. The same `site/` files work on Debian 13 nginx and Cloudflare Workers Static Assets. Node is needed at build time.
 
 ## Settings
 
@@ -10,13 +10,13 @@ Build with `npm ci && npm run build`, or download the archive and SHA-256 file f
 | `VITE_ANALYTICS`                   | Build      | Empty by default. Optional trusted analytics markup added to HTML. Treat it as public.   |
 | `root`                             | nginx      | `/var/www/cofob.dev/current`, a symlink to the release's `site/`.                        |
 | `listen` and TLS certificate paths | nginx      | Ports 80 and 443, with a certificate for `cofob.dev`.                                    |
-| `GITHUB_TOKEN`                     | Release CI | GitHub supplies the token with `contents: write`.                                        |
+| `GITHUB_TOKEN`                     | Release CI | GitHub supplies separate job tokens for the image, release, and provenance.              |
 
 Install Debian's `nginx` and `libnginx-mod-http-brotli-static` packages. Install `deploy/nginx.conf` in the nginx `http` context and the two `cofob-dev-*.conf` files under `/etc/nginx/`. The sample redirects HTTP to HTTPS, uses a shared error page, and serves the `.br` or `.gz` variant according to the browser's `Accept-Encoding`. Use `nginx -t` before reloading. The Brotli package must be loaded at nginx startup. A shared ingress needs filesystem access to `site/`.
 
 ## Cutover
 
-1. Run `sha256sum --check cofob-dev-VERSION.tar.gz.sha256` beside the archive and extract `cofob-dev-VERSION.tar.gz` into a versioned release directory. Point `current` to its `site/` and check that nginx can read the entire tree.
+1. Run `sha256sum --check SHA256SUMS` beside the archive and extract `cofob.dev-VERSION.tar.gz` into a versioned release directory with `tar --same-permissions -xzf`. Point `current` to its `site/` and check that nginx can read the entire tree.
 2. Install the nginx files and certificate. Test with `nginx -t`, reload, then use a local DNS override or `curl --resolve` to check `/healthz`, `/blog/`, a translated post, `/rss.xml`, `/pgp`, and a missing URL. `/healthz` returns `ok` from the static release.
 3. Keep the Cloudflare deployment available for rollback. Detach the `cofob.dev` Worker custom domain and set the apex DNS record to the nginx ingress. Check HTTPS, compression, redirects, and the feed URLs after DNS propagates.
 4. Check any Cloudflare dashboard-level analytics or proxy rules for the removed Worker hostname. Preserve a required analytics snippet in the build with `VITE_ANALYTICS`. Workers Builds may keep its `DEPLOY_TARGET=cloudflare` setting and existing build command.
