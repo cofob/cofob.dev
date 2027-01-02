@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 for (const path of [
 	"/",
 	"/blog/",
-	"/blog/?lang=ru",
+	"/blog/lang/ru/",
 	"/blog/tags/",
 	"/blog/tags/project/",
 	"/blog/archive/",

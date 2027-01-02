@@ -4,6 +4,7 @@
 	import { languageName } from "#lib/blog/format.ts";
 	import { archiveHref, blogHref, tagsHref } from "#lib/blog/links.ts";
 	import { BlueLine, Container, Heading, Inline, Link, Meta, Section, Stack, Text } from "#lib/components/index.ts";
+	import LegacyListQuery from "#lib/components/blog/LegacyListQuery.svelte";
 	import LanguageNav from "#lib/components/blog/LanguageNav.svelte";
 	import PostBrowser from "#lib/components/blog/PostBrowser.svelte";
 	import { lineRainbowStore } from "#lib/store.ts";
@@ -20,6 +21,8 @@
 		].join(", "),
 	);
 </script>
+
+<LegacyListQuery lang={data.lang} section="blog" number={data.page} />
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the link helpers use resolved routes -->
 <Meta

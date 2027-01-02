@@ -1,14 +1,22 @@
 <script lang="ts">
 	import { blogHref, tagHref, tagsHref } from "#lib/blog/links.ts";
 	import { Container, Heading, Link, Meta, Prose, Section, Stack } from "#lib/components/index.ts";
+	import LegacyListQuery from "#lib/components/blog/LegacyListQuery.svelte";
 	import LanguageNav from "#lib/components/blog/LanguageNav.svelte";
 	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();
 </script>
 
+<LegacyListQuery lang={data.lang} section="tags" />
+
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the link helpers use resolved routes -->
-<Meta title="Tags" description="Topics of the cofob.dev blog." url={tagsHref({ lang: data.lang })} />
+<Meta
+	title="Tags"
+	description="Topics of the cofob.dev blog."
+	url={tagsHref({ lang: data.lang })}
+	alternates={data.languages.map((lang) => ({ lang, path: tagsHref({ lang }) }))}
+/>
 
 <Container>
 	<Section>

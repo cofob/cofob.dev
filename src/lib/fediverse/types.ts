@@ -35,5 +35,4 @@ export interface FediverseComment {
 }
 
 export type CommentsResult =
-	| { state: "ready"; comments: FediverseComment[]; fetchedAt: string; stale?: boolean }
-	| { state: "error"; message: string };
+	{ state: "ready"; comments: FediverseComment[]; fetchedAt: string } | { state: "error"; message: string };

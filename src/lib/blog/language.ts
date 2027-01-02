@@ -14,7 +14,7 @@ export function blogLanguages(posts: Version[]): string[] {
 }
 
 /** The language of a list page. An unknown language gives the default one. */
-export function requestedLanguage(url: URL, posts: Version[]): string {
+export function requestedLanguage(url: { searchParams: Pick<URLSearchParams, "get"> }, posts: Version[]): string {
 	const lang = url.searchParams.get("lang")?.toLowerCase() ?? "";
 	return blogLanguages(posts).includes(lang) ? lang : DEFAULT_LANGUAGE;
 }

@@ -25,10 +25,10 @@ const slugs = (posts: PostSummary[]) => posts.map(({ slug }) => slug);
 describe("blog addresses", () => {
 	it("builds tag and page links", () => {
 		expect(tagHref("3D printing")).toBe("/blog/tags/3d-printing/");
-		expect(tagHref("Самохостинг", { page: 2 })).toBe(`/blog/tags/${encodeURIComponent("самохостинг")}/?page=2`);
+		expect(tagHref("Самохостинг", { page: 2 })).toBe(`/blog/tags/${encodeURIComponent("самохостинг")}/page/2/`);
 		expect(blogHref()).toBe("/blog/");
-		expect(blogHref({ page: 3 })).toBe("/blog/?page=3");
-		expect(blogHref({ page: 2, lang: "ru" })).toBe("/blog/?lang=ru&page=2");
+		expect(blogHref({ page: 3 })).toBe("/blog/page/3/");
+		expect(blogHref({ page: 2, lang: "ru" })).toBe("/blog/lang/ru/page/2/");
 		expect(tagHref("Codex", { lang: "en" })).toBe("/blog/tags/codex/");
 	});
 

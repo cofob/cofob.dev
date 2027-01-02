@@ -13,7 +13,7 @@ test("post images follow the theme without a reload or an extra download", async
 	await expect.poll(() => requests.some((url) => /\/diagram\.[a-f0-9]/.test(url))).toBe(true);
 	expect(requests.some((url) => url.includes("/diagram.dark."))).toBe(false);
 
-	await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
+	await page.emulateMedia({ colorScheme: "dark" });
 	await expect(dark).toBeVisible();
 	await expect(light).toBeHidden();
 	await expect.poll(() => requests.some((url) => url.includes("/diagram.dark."))).toBe(true);

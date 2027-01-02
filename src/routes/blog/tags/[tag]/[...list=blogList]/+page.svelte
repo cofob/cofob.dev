@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tagHref, tagsHref } from "#lib/blog/links.ts";
 	import { Container, Heading, Inline, Link, Meta, Section, Stack } from "#lib/components/index.ts";
+	import LegacyListQuery from "#lib/components/blog/LegacyListQuery.svelte";
 	import LanguageNav from "#lib/components/blog/LanguageNav.svelte";
 	import PostBrowser from "#lib/components/blog/PostBrowser.svelte";
 	import type { PageData } from "./$types";
@@ -9,11 +10,14 @@
 	let path = $derived(tagHref(data.tag));
 </script>
 
+<LegacyListQuery lang={data.lang} section="tag" number={data.page} tag={data.tag} />
+
 <!-- eslint-disable svelte/no-navigation-without-resolve -- tagHref uses the resolved route -->
 <Meta
 	title={data.page > 1 ? `${data.tag}, page ${data.page}` : data.tag}
 	description={`Posts about ${data.tag} in the cofob.dev blog.`}
 	url={tagHref(data.tag, { page: data.page, lang: data.lang })}
+	alternates={data.page > 1 ? [] : data.languages.map((lang) => ({ lang, path: tagHref(data.tag, { lang }) }))}
 />
 <svelte:head>
 	<link rel="alternate" type="application/rss+xml" title={`cofob.dev blog: ${data.tag} RSS`} href={`${path}rss.xml`} />

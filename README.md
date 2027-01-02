@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Run the core validation suite with `npm test`. It performs Svelte type checking, formatting and lint checks, unit tests, Chromium accessibility checks at mobile and desktop widths, builds the Node adapter, and smoke-tests pages, endpoints, status codes, content types, and cache headers. Install the accessibility-test browser once with `npx playwright install chromium`. `npm run test:cloudflare` runs the built Worker in the local `workerd` runtime and checks Cloudflare responses.
+Run the core validation suite with `npm test`. It performs Svelte type checking, formatting and lint checks, unit tests, Chromium accessibility checks at mobile and desktop widths, builds the static site, and smoke-tests pages, endpoints, status codes, content types, and cache headers. Install the accessibility-test browser once with `npx playwright install chromium`. `npm run test:cloudflare` checks the static site in the local Workers Static Assets runtime.
 
 `npm run check:styles` enforces the DS-only boundary: Tailwind dependencies and utilities, local PostCSS, `@apply`, `@reference`, and authored component style blocks are rejected.
 
@@ -41,7 +41,7 @@ Every Markdown image needs meaningful alternative text, for example `![Terminal 
 
 Optional `aliases` redirect earlier slugs, `translationKey` connects translations of one post, and `series` with `seriesOrder` groups posts. The build rejects conflicts between posts and broken links inside the blog.
 
-Set the optional `comments` field to a public Mastodon status URL or Pleroma/Akkoma `/notice/` URL to use its replies as blog comments. Node and Cloudflare builds fetch comments server-side and degrade to a browser retry plus a link to the original thread if its API is unavailable.
+Set the optional `comments` field to a public Mastodon status URL or Pleroma/Akkoma `/notice/` URL to use its replies as blog comments. Readers can load replies directly in the browser or open the original thread.
 
 Posts may import Svelte components, but components must support server rendering and provide useful portable HTML because RSS and Atom contain the complete article. Blog components can use the portable blog render context to emit a simpler feed representation while preserving their normal browser UI. Portable output should use basic elements such as paragraphs, blockquotes, links, images, figures, and code blocks.
 
@@ -51,15 +51,13 @@ Asciinema recordings belong beside their post in `static/blog/<post-slug>/` and 
 
 ## Deployment targets
 
-- `npm run build` — Node server in `build/`
-- `npm run build:cloudflare` — Cloudflare Workers output in `.svelte-kit/cloudflare/`
-- `npm run deploy:cloudflare` — build and deploy the Worker with Wrangler
+- `npm run build` generates the static site in `build/`.
+- `npm run build:cloudflare` runs the same build. `wrangler.jsonc` serves the files through Workers Static Assets.
+- `npm run deploy:cloudflare` builds and deploys with Wrangler.
 
-Production runs on Cloudflare Workers. `wrangler.jsonc` defines the Worker and its `cofob.dev` custom domain. The Cloudflare adapter is held at version 9 because version 10 replaces Wrangler and `wrangler.jsonc` with the `cf` CLI and `cloudflare.config.ts`.
+Every generated site and blog asset ships in the build. Media from `@cofob2/design-system-stickers` loads from `https://sticks.cfb.wtf`.
 
-Development, Node, and Cloudflare use the same local media preparation step. Every generated image, social card, sticker, recording, and attachment is included in the resulting deployment; no remote object storage, asset credentials, or external upload mode is used. The only exception is the media of `@cofob2/design-system-stickers`, which its components load from `https://sticks.cfb.wtf`.
-
-The Nix flake builds the Node target and its container image.
+The Nix flake packages the static files and an nginx image. GitHub Releases provides the archive for the native nginx deployment. See [self-hosting](docs/self-hosting.md).
 
 ## TypeScript compatibility
 
